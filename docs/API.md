@@ -13,3 +13,7 @@
 | POST | `/api/surveys` | Submit a volunteer survey |
 
 These contracts are initial team agreements and must be changed only after communication with all members.
+
+## Phase 0 verification endpoint
+
+`GET /api/system/info` returns project and pilot-area metadata. It is a backend smoke-test endpoint, not a final public feature.
