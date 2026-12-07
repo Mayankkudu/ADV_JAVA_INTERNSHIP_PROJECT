@@ -1,0 +1,1 @@
+const map=L.map('map').setView([19.2065,72.8745],15); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map); L.marker([19.2065,72.8745]).addTo(map).bindPopup('Thakur Village pilot area. Accessibility observations pending survey.');
