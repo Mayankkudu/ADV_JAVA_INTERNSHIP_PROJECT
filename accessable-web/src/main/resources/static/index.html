@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AccessAble Mumbai</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>body{font-family:Arial,sans-serif;margin:0;color:#17324d}header{padding:1rem 2rem;background:#0b6e69;color:white}main{padding:1rem 2rem}#map{height:480px;border-radius:8px}</style>
+</head>
+<body>
+<header><h1>AccessAble Mumbai</h1><p>Explore Mumbai Without Barriers.</p></header>
+<main><h2>Thakur Village pilot map</h2><div id="map" aria-label="Map of the Thakur Village pilot area"></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map').setView([19.2059442, 72.8745916], 15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+L.marker([19.2059442, 72.8745916]).addTo(map).bindPopup('Thakur Village pilot reference point').openPopup();
+</script>
+</body>
+</html>
