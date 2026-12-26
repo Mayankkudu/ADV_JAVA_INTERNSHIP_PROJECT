@@ -3,18 +3,519 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AccessAble Mumbai</title>
+    <title>AccessAble Mumbai — Explore Mumbai Without Barriers</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <style>body{font-family:Arial,sans-serif;margin:0;color:#17324d}header{padding:1rem 2rem;background:#0b6e69;color:white}main{padding:1rem 2rem}#map{height:480px;border-radius:8px}</style>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-<header><h1>AccessAble Mumbai</h1><p>Explore Mumbai Without Barriers.</p></header>
-<main><h2>Thakur Village pilot map</h2><div id="map" aria-label="Map of the Thakur Village pilot area"></div></main>
+<a class="skip-link" href="#main-workspace">Skip to main workspace</a>
+
+<header class="app-header">
+    <div class="header-inner">
+        <div class="brand-block">
+            <h1>AccessAble Mumbai</h1>
+            <p>Explore Mumbai Without Barriers. &mdash; Pilot Area: Thakur Village, Kandivali East</p>
+        </div>
+        <div class="header-actions">
+            <span id="backend-status-pill" class="header-pill" aria-live="polite">Checking backend...</span>
+            <span id="auth-status-pill" class="header-pill" aria-live="polite">Guest</span>
+            <button id="toggle-contrast-btn" type="button" class="btn btn-sm btn-ghost-light" aria-pressed="false">
+                High Contrast
+            </button>
+            <button id="toggle-large-text-btn" type="button" class="btn btn-sm btn-ghost-light" aria-pressed="false">
+                Large Text
+            </button>
+        </div>
+    </div>
+</header>
+
+<div id="main-workspace" class="app-shell">
+    <div id="global-banner" class="global-banner hidden" role="status" aria-live="polite">
+        <span id="global-banner-text"></span>
+        <button id="global-banner-close" type="button" class="btn btn-sm">Dismiss</button>
+    </div>
+
+    <div class="workspace-grid">
+        <aside class="sidebar-panel" aria-label="Accessibility controls and workflows">
+            <nav class="tab-nav" role="tablist" aria-label="Application sections">
+                <button class="tab-btn" role="tab" id="tab-btn-places" aria-controls="panel-places" aria-selected="true" data-tab="places">Places</button>
+                <button class="tab-btn" role="tab" id="tab-btn-route" aria-controls="panel-route" aria-selected="false" data-tab="route">Route</button>
+                <button class="tab-btn" role="tab" id="tab-btn-barriers" aria-controls="panel-barriers" aria-selected="false" data-tab="barriers">Barriers</button>
+                <button class="tab-btn" role="tab" id="tab-btn-preferences" aria-controls="panel-preferences" aria-selected="false" data-tab="preferences">Preferences</button>
+                <button class="tab-btn" role="tab" id="tab-btn-account" aria-controls="panel-account" aria-selected="false" data-tab="account">Account</button>
+                <button class="tab-btn hidden" role="tab" id="tab-btn-surveys" aria-controls="panel-surveys" aria-selected="false" data-tab="surveys">Surveys</button>
+                <button class="tab-btn hidden" role="tab" id="tab-btn-admin" aria-controls="panel-admin" aria-selected="false" data-tab="admin">Admin</button>
+            </nav>
+
+            <!-- 1. PLACES PANEL -->
+            <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-places">
+                <h2 class="panel-heading">Explore Places</h2>
+                <p class="helper-text">Search places in Thakur Village from the backend database and inspect verified accessibility statuses.</p>
+
+                <form id="place-search-form">
+                    <div class="form-group">
+                        <label for="place-query-input">Search by name</label>
+                        <input id="place-query-input" type="text" placeholder="e.g. Thakur, hospital, park">
+                    </div>
+                    <div class="form-group">
+                        <label for="place-category-input">Category filter</label>
+                        <input id="place-category-input" type="text" list="place-category-options" placeholder="All categories (or choose/type one)">
+                        <datalist id="place-category-options"></datalist>
+                    </div>
+                    <div class="btn-row">
+                        <button type="submit" class="btn btn-primary">Search Places</button>
+                        <button id="place-reset-btn" type="button" class="btn">Reset</button>
+                    </div>
+                </form>
+
+                <div id="place-selected-card" class="card-box hidden" aria-live="polite">
+                    <div class="item-card-header">
+                        <h3 id="selected-place-name" class="item-card-title"></h3>
+                        <span id="selected-place-status" class="status-badge"></span>
+                    </div>
+                    <p id="selected-place-meta" class="item-card-meta"></p>
+                    <p id="selected-place-notice" class="helper-text"></p>
+                    <div class="btn-row">
+                        <button id="selected-as-start-btn" type="button" class="btn btn-sm btn-primary">Set Route Start</button>
+                        <button id="selected-as-end-btn" type="button" class="btn btn-sm btn-primary">Set Route Destination</button>
+                        <button id="selected-report-barrier-btn" type="button" class="btn btn-sm">Report Barrier</button>
+                        <button id="selected-survey-btn" type="button" class="btn btn-sm hidden">Survey Place</button>
+                    </div>
+                </div>
+
+                <div id="places-feedback" class="feedback-box hidden" role="alert"></div>
+                <div id="places-count-label" class="helper-text"></div>
+                <ul id="places-list" class="item-list" aria-live="polite"></ul>
+            </section>
+
+            <!-- 2. ROUTE PANEL -->
+            <section id="panel-route" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-route">
+                <h2 class="panel-heading">Accessible Route Planner</h2>
+                <p class="helper-text">Plan a pedestrian route using place selections, map clicks, or routing node IDs.</p>
+
+                <form id="route-form">
+                    <fieldset class="card-box">
+                        <legend><strong>Start Point</strong></legend>
+                        <div class="form-group">
+                            <label for="route-start-mode">Start input type</label>
+                            <select id="route-start-mode">
+                                <option value="place">Select a Place</option>
+                                <option value="coords">Map Coordinates (Lat / Lng)</option>
+                                <option value="node">Routing Node ID</option>
+                            </select>
+                        </div>
+                        <div id="route-start-place-group" class="form-group">
+                            <label for="route-start-place">Start place</label>
+                            <select id="route-start-place"></select>
+                        </div>
+                        <div id="route-start-coords-group" class="hidden">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="route-start-lat">Start latitude</label>
+                                    <input id="route-start-lat" type="number" step="0.0000001" placeholder="19.2059442">
+                                </div>
+                                <div class="form-group">
+                                    <label for="route-start-lng">Start longitude</label>
+                                    <input id="route-start-lng" type="number" step="0.0000001" placeholder="72.8745916">
+                                </div>
+                            </div>
+                            <button id="pick-start-map-btn" type="button" class="btn btn-sm">Pick Start on Map</button>
+                        </div>
+                        <div id="route-start-node-group" class="form-group hidden">
+                            <label for="route-start-node">Start node ID</label>
+                            <input id="route-start-node" type="number" min="1" step="1" placeholder="e.g. 1">
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="card-box">
+                        <legend><strong>Destination Point</strong></legend>
+                        <div class="form-group">
+                            <label for="route-end-mode">Destination input type</label>
+                            <select id="route-end-mode">
+                                <option value="place">Select a Place</option>
+                                <option value="coords">Map Coordinates (Lat / Lng)</option>
+                                <option value="node">Routing Node ID</option>
+                            </select>
+                        </div>
+                        <div id="route-end-place-group" class="form-group">
+                            <label for="route-end-place">Destination place</label>
+                            <select id="route-end-place"></select>
+                        </div>
+                        <div id="route-end-coords-group" class="hidden">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="route-end-lat">Destination latitude</label>
+                                    <input id="route-end-lat" type="number" step="0.0000001" placeholder="19.2070000">
+                                </div>
+                                <div class="form-group">
+                                    <label for="route-end-lng">Destination longitude</label>
+                                    <input id="route-end-lng" type="number" step="0.0000001" placeholder="72.8750000">
+                                </div>
+                            </div>
+                            <button id="pick-end-map-btn" type="button" class="btn btn-sm">Pick Destination on Map</button>
+                        </div>
+                        <div id="route-end-node-group" class="form-group hidden">
+                            <label for="route-end-node">Destination node ID</label>
+                            <input id="route-end-node" type="number" min="1" step="1" placeholder="e.g. 2">
+                        </div>
+                    </fieldset>
+
+                    <div class="card-box">
+                        <strong>Accessibility Constraints</strong>
+                        <label class="checkbox-label">
+                            <input id="route-step-free" type="checkbox" checked>
+                            Step-free path required
+                        </label>
+                        <label class="checkbox-label">
+                            <input id="route-avoid-unknown" type="checkbox">
+                            Avoid segments with UNKNOWN accessibility
+                        </label>
+                        <label class="checkbox-label">
+                            <input id="route-tactile" type="checkbox">
+                            Prefer tactile guidance cues
+                        </label>
+                        <label class="checkbox-label">
+                            <input id="route-audible" type="checkbox">
+                            Prefer audible signal cues
+                        </label>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="route-min-width">Min width (cm)</label>
+                                <input id="route-min-width" type="number" min="0" step="1" placeholder="Optional, e.g. 120">
+                            </div>
+                            <div class="form-group">
+                                <label for="route-max-slope">Max slope (%)</label>
+                                <input id="route-max-slope" type="number" min="0" max="100" step="0.5" placeholder="Optional, e.g. 5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="submit" class="btn btn-primary">Calculate Route</button>
+                        <button id="route-clear-btn" type="button" class="btn">Clear Route</button>
+                    </div>
+                </form>
+
+                <div id="route-feedback" class="feedback-box hidden" role="alert"></div>
+                <div id="route-result-card" class="card-box hidden" aria-live="polite">
+                    <div class="item-card-header">
+                        <strong id="route-result-title">Route Result</strong>
+                        <span id="route-verification-badge" class="status-badge"></span>
+                    </div>
+                    <p id="route-result-summary" class="item-card-meta"></p>
+                    <div id="route-warnings-container" class="hidden">
+                        <h3 class="sub-heading">Warnings &amp; Notices</h3>
+                        <ul id="route-warnings-list" class="warnings-list"></ul>
+                    </div>
+                    <div id="route-directions-container" class="hidden">
+                        <div class="item-card-header">
+                            <h3 class="sub-heading">Step-by-Step Directions</h3>
+                            <button id="route-speak-btn" type="button" class="btn btn-sm hidden">Read Directions</button>
+                        </div>
+                        <ol id="route-directions-list" class="directions-list"></ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. BARRIERS PANEL -->
+            <section id="panel-barriers" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-barriers">
+                <h2 class="panel-heading">Accessibility Barriers</h2>
+                <p class="helper-text">Approved barriers are shown publicly and avoided during route calculation. New reports stay PENDING until admin review.</p>
+
+                <div id="barrier-auth-notice" class="feedback-box info">
+                    Sign in on the Account tab to report a new accessibility barrier.
+                </div>
+
+                <form id="barrier-form" class="card-box hidden">
+                    <h3 class="sub-heading" style="margin-top:0;">Report a Barrier</h3>
+                    <div class="form-group">
+                        <label for="barrier-type-input">Barrier type</label>
+                        <input id="barrier-type-input" type="text" list="barrier-type-options" maxlength="100" required placeholder="e.g. BROKEN_FOOTPATH">
+                        <datalist id="barrier-type-options"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="barrier-description-input">Description</label>
+                        <textarea id="barrier-description-input" maxlength="1000" required placeholder="Describe the obstacle clearly (max 1000 chars)"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="barrier-target-type">Target type (exactly one)</label>
+                            <select id="barrier-target-type">
+                                <option value="placeId">Place ID</option>
+                                <option value="edgeId">Route Edge ID</option>
+                                <option value="nodeId">Route Node ID</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="barrier-target-id">Target ID</label>
+                            <input id="barrier-target-id" type="number" min="1" step="1" required placeholder="Positive ID">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="barrier-lat-input">Latitude</label>
+                            <input id="barrier-lat-input" type="number" step="0.0000001" required placeholder="19.2059442">
+                        </div>
+                        <div class="form-group">
+                            <label for="barrier-lng-input">Longitude</label>
+                            <input id="barrier-lng-input" type="number" step="0.0000001" required placeholder="72.8745916">
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button id="pick-barrier-map-btn" type="button" class="btn btn-sm">Pick Coordinates on Map</button>
+                        <button type="submit" class="btn btn-primary">Submit Barrier Report</button>
+                    </div>
+                </form>
+
+                <div id="barrier-feedback" class="feedback-box hidden" role="alert"></div>
+                <div class="item-card-header" style="margin-top:0.85rem;">
+                    <h3 class="sub-heading" style="margin:0;">Published Barriers</h3>
+                    <button id="refresh-barriers-btn" type="button" class="btn btn-sm">Refresh</button>
+                </div>
+                <ul id="barriers-list" class="item-list" aria-live="polite"></ul>
+            </section>
+
+            <!-- 4. PREFERENCES PANEL -->
+            <section id="panel-preferences" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-preferences">
+                <h2 class="panel-heading">Accessibility Preferences</h2>
+                <p id="prefs-mode-notice" class="helper-text">Sign in to load and save your preferences to your account. As a guest, display toggles apply to this browser session.</p>
+
+                <form id="preferences-form">
+                    <div class="card-box">
+                        <strong>Routing Constraints</strong>
+                        <label class="checkbox-label"><input id="pref-step-free" type="checkbox" checked> Step-free routes only</label>
+                        <label class="checkbox-label"><input id="pref-avoid-unknown" type="checkbox"> Avoid segments with UNKNOWN accessibility</label>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pref-min-width">Min width (cm)</label>
+                                <input id="pref-min-width" type="number" min="0" max="9999.99" step="1" placeholder="Optional">
+                            </div>
+                            <div class="form-group">
+                                <label for="pref-max-slope">Max slope (%)</label>
+                                <input id="pref-max-slope" type="number" min="0" max="100" step="0.5" placeholder="Optional">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <strong>Guidance &amp; Display Assistance</strong>
+                        <label class="checkbox-label"><input id="pref-voice" type="checkbox"> Voice assistance (read route directions aloud)</label>
+                        <label class="checkbox-label"><input id="pref-tactile" type="checkbox"> Tactile guidance cues</label>
+                        <label class="checkbox-label"><input id="pref-audible" type="checkbox"> Audible crossing signal cues</label>
+                        <label class="checkbox-label"><input id="pref-high-contrast" type="checkbox"> High-contrast interface</label>
+                        <label class="checkbox-label"><input id="pref-large-text" type="checkbox"> Large text interface</label>
+                        <label class="checkbox-label"><input id="pref-visual" type="checkbox"> Visual guidance cues</label>
+                        <label class="checkbox-label"><input id="pref-vibration" type="checkbox"> Vibration guidance preference</label>
+                    </div>
+
+                    <div class="btn-row">
+                        <button id="prefs-save-btn" type="submit" class="btn btn-primary">Save Preferences</button>
+                        <button id="prefs-apply-route-btn" type="button" class="btn">Apply to Route Planner</button>
+                    </div>
+                </form>
+
+                <div id="prefs-feedback" class="feedback-box hidden" role="alert"></div>
+            </section>
+
+            <!-- 5. ACCOUNT PANEL -->
+            <section id="panel-account" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-account">
+                <h2 class="panel-heading">User Account</h2>
+
+                <div id="account-signed-in" class="card-box hidden">
+                    <h3 class="sub-heading" style="margin-top:0;">Signed In</h3>
+                    <p id="account-profile-text" class="item-card-meta"></p>
+                    <div class="btn-row">
+                        <button id="logout-btn" type="button" class="btn btn-danger">Sign Out</button>
+                    </div>
+                </div>
+
+                <div id="account-guest-forms">
+                    <form id="login-form" class="card-box">
+                        <h3 class="sub-heading" style="margin-top:0;">Sign In</h3>
+                        <div class="form-group">
+                            <label for="login-email">Email</label>
+                            <input id="login-email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input id="login-password" type="password" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign In</button>
+                    </form>
+
+                    <form id="register-form" class="card-box">
+                        <h3 class="sub-heading" style="margin-top:0;">Create Account</h3>
+                        <p class="helper-text">Public registration always creates a standard <code>USER</code> account.</p>
+                        <div class="form-group">
+                            <label for="register-name">Full name</label>
+                            <input id="register-name" type="text" minlength="2" maxlength="120" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email">Email</label>
+                            <input id="register-email" type="email" maxlength="255" autocomplete="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password">Password (minimum 8 characters)</label>
+                            <input id="register-password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </form>
+                </div>
+
+                <div id="account-feedback" class="feedback-box hidden" role="alert"></div>
+            </section>
+
+            <!-- 6. VOLUNTEER SURVEYS PANEL -->
+            <section id="panel-surveys" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-surveys">
+                <h2 class="panel-heading">Volunteer Accessibility Surveys</h2>
+                <p class="helper-text">Available to VOLUNTEER and ADMIN roles. All submissions remain <strong>PENDING</strong> until an admin approves them.</p>
+
+                <form id="survey-form" class="card-box">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="survey-type-select">Survey type</label>
+                            <select id="survey-type-select">
+                                <option value="PLACE">PLACE</option>
+                                <option value="EDGE">EDGE</option>
+                                <option value="NODE">NODE</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="survey-target-id">Target ID</label>
+                            <input id="survey-target-id" type="number" min="1" step="1" required placeholder="Place / Edge / Node ID">
+                        </div>
+                    </div>
+
+                    <div id="survey-status-group" class="form-group">
+                        <label for="survey-accessibility-status">Observed accessibility status</label>
+                        <select id="survey-accessibility-status">
+                            <option value="ACCESSIBLE">ACCESSIBLE</option>
+                            <option value="PARTIAL">PARTIAL</option>
+                            <option value="INACCESSIBLE">INACCESSIBLE</option>
+                            <option value="UNKNOWN">UNKNOWN</option>
+                            <option value="UNAVAILABLE">UNAVAILABLE</option>
+                        </select>
+                    </div>
+
+                    <div id="survey-edge-fields" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="survey-edge-width">Width (cm)</label>
+                                <input id="survey-edge-width" type="number" min="0" step="1" placeholder="e.g. 150">
+                            </div>
+                            <div class="form-group">
+                                <label for="survey-edge-slope">Slope (%)</label>
+                                <input id="survey-edge-slope" type="number" min="0" max="100" step="0.5" placeholder="e.g. 4">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="survey-edge-surface">Surface condition</label>
+                            <input id="survey-edge-surface" type="text" placeholder="e.g. Paved concrete, tactile tiles">
+                        </div>
+                        <label class="checkbox-label"><input id="survey-edge-stairs" type="checkbox"> Has stairs</label>
+                        <label class="checkbox-label"><input id="survey-edge-tactile" type="checkbox"> Has tactile paving</label>
+                        <label class="checkbox-label"><input id="survey-edge-overhead" type="checkbox"> Has overhead obstacle</label>
+                        <label class="checkbox-label"><input id="survey-edge-drain" type="checkbox"> Has open drain</label>
+                        <label class="checkbox-label"><input id="survey-edge-manhole" type="checkbox"> Has open manhole</label>
+                        <label class="checkbox-label"><input id="survey-edge-blocked" type="checkbox"> Segment currently blocked</label>
+                    </div>
+
+                    <div id="survey-node-fields" class="hidden">
+                        <div class="form-group">
+                            <label for="survey-node-landmark">Landmark description</label>
+                            <input id="survey-node-landmark" type="text" placeholder="e.g. Thakur Complex Junction">
+                        </div>
+                        <label class="checkbox-label"><input id="survey-node-audible" type="checkbox"> Has audible crossing signal</label>
+                        <label class="checkbox-label"><input id="survey-node-traffic" type="checkbox"> Has traffic signal</label>
+                        <label class="checkbox-label"><input id="survey-node-tactile" type="checkbox"> Has tactile warning paving</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="survey-notes-input">Observation notes</label>
+                        <textarea id="survey-notes-input" placeholder="Record factual field observations only"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit Survey (Pending)</button>
+                </form>
+
+                <div id="survey-feedback" class="feedback-box hidden" role="alert"></div>
+
+                <div class="item-card-header" style="margin-top:0.85rem;">
+                    <h3 class="sub-heading" style="margin:0;">Submitted Surveys</h3>
+                    <select id="survey-status-filter" aria-label="Filter surveys by status" style="width:auto;">
+                        <option value="">All statuses</option>
+                        <option value="PENDING">PENDING</option>
+                        <option value="APPROVED">APPROVED</option>
+                        <option value="REJECTED">REJECTED</option>
+                    </select>
+                </div>
+                <ul id="surveys-list" class="item-list" aria-live="polite"></ul>
+            </section>
+
+            <!-- 7. ADMIN REVIEW PANEL -->
+            <section id="panel-admin" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-admin">
+                <h2 class="panel-heading">Admin Verification Queue</h2>
+                <p class="helper-text">Only authenticated ADMIN accounts can review pending surveys and barrier reports.</p>
+
+                <div class="btn-row">
+                    <button id="admin-refresh-btn" type="button" class="btn btn-primary btn-sm">Refresh Queues</button>
+                </div>
+                <div id="admin-feedback" class="feedback-box hidden" role="alert"></div>
+
+                <h3 class="sub-heading">Pending Surveys</h3>
+                <ul id="admin-surveys-list" class="item-list" aria-live="polite"></ul>
+
+                <h3 class="sub-heading">Pending Barriers</h3>
+                <ul id="admin-barriers-list" class="item-list" aria-live="polite"></ul>
+            </section>
+        </aside>
+
+        <main class="map-column" aria-label="Interactive Thakur Village accessibility map">
+            <div class="map-card">
+                <div class="map-toolbar">
+                    <h2>Thakur Village Pilot Map</h2>
+                    <div class="map-toolbar-actions">
+                        <label class="checkbox-label" style="margin:0;">
+                            <input id="toggle-barriers-layer" type="checkbox" checked>
+                            Show approved barriers
+                        </label>
+                        <button id="map-reset-btn" type="button" class="btn btn-sm">Reset Map View</button>
+                    </div>
+                </div>
+
+                <div id="pick-mode-bar" class="pick-mode-bar hidden" role="status" aria-live="polite">
+                    <span id="pick-mode-text">Click on the map to select coordinates.</span>
+                    <button id="pick-mode-cancel-btn" type="button" class="btn btn-sm">Cancel</button>
+                </div>
+
+                <div id="map" aria-label="Map of the Thakur Village pilot area"></div>
+
+                <div class="legend-strip" aria-label="Accessibility status legend">
+                    <span class="status-badge status-accessible">Accessible</span>
+                    <span class="status-badge status-partial">Partial</span>
+                    <span class="status-badge status-inaccessible">Inaccessible</span>
+                    <span class="status-badge status-unknown">Unknown (Unverified)</span>
+                    <span class="status-badge status-unavailable">Unavailable</span>
+                </div>
+
+                <div class="disclaimer-box">
+                    <strong>Data honesty notice:</strong> OpenStreetMap tiles show geographic context only and do not prove accessibility.
+                    <code>UNKNOWN</code> means unverified, which is distinct from <code>UNAVAILABLE</code> or <code>INACCESSIBLE</code>.
+                    No places, facilities, or accessibility claims are fabricated by the frontend.
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer class="app-footer">
+    AccessAble Mumbai &mdash; Community-driven accessibility mapping for Thakur Village, Kandivali East, Mumbai.
+</footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const map = L.map('map').setView([19.2059442, 72.8745916], 15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-L.marker([19.2059442, 72.8745916]).addTo(map).bindPopup('Thakur Village pilot reference point').openPopup();
-</script>
+<script src="/js/config.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/map.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>
