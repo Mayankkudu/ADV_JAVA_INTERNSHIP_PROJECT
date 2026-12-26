@@ -1,0 +1,39 @@
+{
+  "project": "AccessAble Mumbai",
+  "description": "Mapping from original OpenStreetMap category tags to the category values intended for the places table.",
+  "rules": {
+    "preserve_original_tags": true,
+    "clinic_categories": "Keep both clinic category values exactly as their original OSM tags; do not merge them into CLINIC.",
+    "source_data_modified": false,
+    "database_import_performed": false
+  },
+  "category_mapping": {
+    "amenity=atm": "ATM",
+    "amenity=bank": "BANK",
+    "amenity=bus_station": "BUS_STATION",
+    "amenity=cafe": "CAFE",
+    "amenity=cinema": "CINEMA",
+    "amenity=clinic": "amenity=clinic",
+    "amenity=fast_food": "FAST_FOOD",
+    "amenity=hospital": "HOSPITAL",
+    "amenity=ice_cream": "ICE_CREAM",
+    "amenity=pharmacy": "PHARMACY",
+    "amenity=place_of_worship": "PLACE_OF_WORSHIP",
+    "amenity=police": "POLICE",
+    "amenity=restaurant": "RESTAURANT",
+    "amenity=school": "SCHOOL",
+    "healthcare=clinic": "healthcare=clinic",
+    "healthcare=laboratory": "LABORATORY",
+    "healthcare=yes": "HEALTHCARE",
+    "leisure=fitness_centre": "FITNESS_CENTRE",
+    "leisure=park": "PARK",
+    "leisure=playground": "PLAYGROUND",
+    "shop=alcohol": "ALCOHOL",
+    "shop=car_repair": "CAR_REPAIR",
+    "shop=clothes": "CLOTHES",
+    "shop=confectionery": "CONFECTIONERY",
+    "shop=pastry": "PASTRY",
+    "shop=supermarket": "SUPERMARKET",
+    "tourism=apartment": "APARTMENT"
+  }
+}

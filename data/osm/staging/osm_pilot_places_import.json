@@ -1,0 +1,1435 @@
+﻿[
+    {
+        "osm_id":  1648175825,
+        "osm_type":  "NODE",
+        "name":  "Samata Nagar",
+        "category":  "BUS_STATION",
+        "address":  null,
+        "latitude":  19.2068605,
+        "longitude":  72.8697453,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bus_station"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bus_station",
+                         "name":  "Samata Nagar"
+                     }
+    },
+    {
+        "osm_id":  2097757617,
+        "osm_type":  "NODE",
+        "name":  "DMart",
+        "category":  "SUPERMARKET",
+        "address":  null,
+        "latitude":  19.209008999999998,
+        "longitude":  72.8739023,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=supermarket"
+                                ],
+        "osm_tags":  {
+                         "brand":  "DMart",
+                         "brand:wikidata":  "Q5203271",
+                         "name":  "DMart",
+                         "payment:cash":  "yes",
+                         "payment:credit_cards":  "yes",
+                         "payment:debit_cards":  "yes",
+                         "shop":  "supermarket"
+                     }
+    },
+    {
+        "osm_id":  2097757619,
+        "osm_type":  "NODE",
+        "name":  "Ricky Wines",
+        "category":  "ALCOHOL",
+        "address":  null,
+        "latitude":  19.2120029,
+        "longitude":  72.8735054,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=alcohol"
+                                ],
+        "osm_tags":  {
+                         "name":  "Ricky Wines",
+                         "shop":  "alcohol"
+                     }
+    },
+    {
+        "osm_id":  2097757621,
+        "osm_type":  "NODE",
+        "name":  "Nature\u0027s Basket",
+        "category":  "SUPERMARKET",
+        "address":  null,
+        "latitude":  19.2123321,
+        "longitude":  72.8728884,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=ice_cream",
+                                    "shop=supermarket"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "Shop No 33 - 35",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Viceroy Court, opp. Domino\u0027s Pizza, Thakur Village, Kandivali East, Mumbai, Maharashtra 400101",
+                         "amenity":  "ice_cream",
+                         "name":  "Nature\u0027s Basket",
+                         "organic":  "yes",
+                         "shop":  "supermarket",
+                         "website":  "https://www.naturesbasket.co.in/"
+                     }
+    },
+    {
+        "osm_id":  2298079810,
+        "osm_type":  "NODE",
+        "name":  "Police Station, Thakur Village",
+        "category":  "POLICE",
+        "address":  null,
+        "latitude":  19.2059514,
+        "longitude":  72.8729038,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=police"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "police",
+                         "name":  "Police Station, Thakur Village"
+                     }
+    },
+    {
+        "osm_id":  2725113107,
+        "osm_type":  "NODE",
+        "name":  "Kotak Mahindra Bank",
+        "category":  "ATM",
+        "address":  null,
+        "latitude":  19.2072788,
+        "longitude":  72.8725186,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=atm"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "atm",
+                         "brand":  "Kotak Mahindra Bank",
+                         "brand:wikidata":  "Q2040404",
+                         "brand:wikipedia":  "en:Kotak Mahindra Bank",
+                         "name":  "Kotak Mahindra Bank",
+                         "operator":  "Kotak Mahindra Bank",
+                         "operator:wikidata":  "Q2040404",
+                         "operator:wikipedia":  "en:Kotak Mahindra Bank"
+                     }
+    },
+    {
+        "osm_id":  2820520132,
+        "osm_type":  "NODE",
+        "name":  "HDFC ATM",
+        "category":  "ATM",
+        "address":  null,
+        "latitude":  19.2063203,
+        "longitude":  72.8728436,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=atm"
+                                ],
+        "osm_tags":  {
+                         "addr:postcode":  "400101",
+                         "amenity":  "atm",
+                         "brand":  "HDFC Bank",
+                         "brand:wikidata":  "Q631047",
+                         "name":  "HDFC ATM",
+                         "operator":  "HDFC Bank",
+                         "operator:wikidata":  "Q631047",
+                         "short_name":  "HDFC",
+                         "source":  "local_knowledge"
+                     }
+    },
+    {
+        "osm_id":  2822421687,
+        "osm_type":  "NODE",
+        "name":  "Axis Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2126317,
+        "longitude":  72.8745388,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "addr:postcode":  "400101",
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "Axis Bank",
+                         "brand:wikidata":  "Q2003549",
+                         "brand:wikipedia":  "en:Axis Bank",
+                         "name":  "Axis Bank",
+                         "name:en":  "Axis Bank",
+                         "operator":  "AXIS Bank",
+                         "website":  "https://www.axisbank.com"
+                     }
+    },
+    {
+        "osm_id":  3484958986,
+        "osm_type":  "NODE",
+        "name":  "McDonald\u0027s",
+        "category":  "FAST_FOOD",
+        "address":  null,
+        "latitude":  19.2089112,
+        "longitude":  72.8726873,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=fast_food"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:postcode":  "400101",
+                         "amenity":  "fast_food",
+                         "brand":  "McDonald\u0027s",
+                         "brand:pa":  "à¨®à©ˆà¨•à¨¡à©‹à¨¨à¨²à¨¡â€™à¨œà¨¼",
+                         "brand:ur":  "Ù…Ú©ÚˆÙˆÙ†Ù„ÚˆØ²",
+                         "brand:wikidata":  "Q38076",
+                         "brand:wikipedia":  "en:McDonald\u0027s",
+                         "brand:wikipedia:pa":  "à¨®à©ˆà¨•à¨¡à©‹à¨¨à¨²à¨¡â€™à¨œà¨¼",
+                         "brand:wikipedia:ur":  "Ù…Ú©ÚˆÙˆÙ†Ù„ÚˆØ²",
+                         "cuisine":  "burger",
+                         "name":  "McDonald\u0027s",
+                         "name:pa":  "à¨®à©ˆà¨•à¨¡à©‹à¨¨à¨²à¨¡â€™à¨œà¨¼",
+                         "name:ur":  "Ù…Ú©ÚˆÙˆÙ†Ù„ÚˆØ²",
+                         "takeaway":  "yes"
+                     }
+    },
+    {
+        "osm_id":  3484968657,
+        "osm_type":  "NODE",
+        "name":  "Cafe Coffee Day",
+        "category":  "CAFE",
+        "address":  null,
+        "latitude":  19.2088278,
+        "longitude":  72.8726793,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=cafe"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:street":  "Thakur Cinema, Thakur Village",
+                         "amenity":  "cafe",
+                         "brand":  "Cafe Coffee Day",
+                         "brand:wikidata":  "Q5017235",
+                         "cuisine":  "coffee_shop",
+                         "internet_access":  "wlan",
+                         "name":  "Cafe Coffee Day",
+                         "takeaway":  "yes"
+                     }
+    },
+    {
+        "osm_id":  3484977398,
+        "osm_type":  "NODE",
+        "name":  "Saraswat Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2092394,
+        "longitude":  72.8745359,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:street":  "Behind Vasant Sagar Complex",
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "name":  "Saraswat Bank"
+                     }
+    },
+    {
+        "osm_id":  4127946599,
+        "osm_type":  "NODE",
+        "name":  "Apollo",
+        "category":  "PHARMACY",
+        "address":  null,
+        "latitude":  19.2101427,
+        "longitude":  72.873974,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=pharmacy"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "pharmacy",
+                         "name":  "Apollo"
+                     }
+    },
+    {
+        "osm_id":  4351002091,
+        "osm_type":  "NODE",
+        "name":  "Peetuk",
+        "category":  "RESTAURANT",
+        "address":  null,
+        "latitude":  19.2115773,
+        "longitude":  72.8744759,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=restaurant"
+                                ],
+        "osm_tags":  {
+                         "addr:housenumber":  "No 53, EMP 54",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Thakur Village",
+                         "amenity":  "restaurant",
+                         "cuisine":  "indian",
+                         "name":  "Peetuk",
+                         "opening_hours":  "Mo-Su 00:00-23:00",
+                         "phone":  "9870126912",
+                         "website":  "http://www.peetuk.com"
+                     }
+    },
+    {
+        "osm_id":  4624928646,
+        "osm_type":  "NODE",
+        "name":  "HDFC Bank",
+        "category":  "ATM",
+        "address":  null,
+        "latitude":  19.212065,
+        "longitude":  72.8744807,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=atm"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "atm",
+                         "brand":  "HDFC Bank",
+                         "brand:wikidata":  "Q631047",
+                         "name":  "HDFC Bank",
+                         "note":  "Name to be checked, added on basis of an osm note.",
+                         "operator":  "HDFC Bank",
+                         "operator:wikidata":  "Q631047",
+                         "short_name":  "HDFC"
+                     }
+    },
+    {
+        "osm_id":  4624928647,
+        "osm_type":  "NODE",
+        "name":  "ING",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2100644,
+        "longitude":  72.8743666,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "brand":  "ING",
+                         "brand:wikidata":  "Q645708",
+                         "name":  "ING",
+                         "note":  "Name to be checked, added on basis of an osm note."
+                     }
+    },
+    {
+        "osm_id":  5268302341,
+        "osm_type":  "NODE",
+        "name":  "Inox Movie",
+        "category":  "CINEMA",
+        "address":  null,
+        "latitude":  19.2120189,
+        "longitude":  72.8715978,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=cinema"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "4th flr",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Vishnu Shivam Mall",
+                         "amenity":  "cinema",
+                         "brand":  "INOX Leisure",
+                         "brand:wikidata":  "Q5972349",
+                         "description":  "inoxmovies.com",
+                         "name":  "Inox Movie",
+                         "short_name":  "INOX"
+                     }
+    },
+    {
+        "osm_id":  5268302353,
+        "osm_type":  "NODE",
+        "name":  "Domino\u0027s",
+        "category":  "FAST_FOOD",
+        "address":  null,
+        "latitude":  19.2121002,
+        "longitude":  72.873334,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=fast_food"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "fast_food",
+                         "brand":  "Domino\u0027s",
+                         "brand:ks":  "ÚˆÙˆÙ…ÛŒÙ†ÙˆØ²",
+                         "brand:pa":  "à¨¡à©‹à¨®à©€à¨¨à©‹à¨œà¨¼",
+                         "brand:ur":  "ÚˆÙˆÙ…ÛŒÙ†ÙˆØ²",
+                         "brand:wikidata":  "Q839466",
+                         "brand:wikipedia":  "en:Domino\u0027s Pizza",
+                         "cuisine":  "pizza",
+                         "name":  "Domino\u0027s",
+                         "name:ks":  "ÚˆÙˆÙ…ÛŒÙ†ÙˆØ²",
+                         "name:pa":  "à¨¡à©‹à¨®à©€à¨¨à©‹à¨œà¨¼",
+                         "name:ur":  "ÚˆÙˆÙ…ÛŒÙ†ÙˆØ²",
+                         "opening_hours":  "Mo-Su 11:00-01:00",
+                         "phone":  "022-68886888, 1860-210-0000",
+                         "takeaway":  "yes"
+                     }
+    },
+    {
+        "osm_id":  5268302357,
+        "osm_type":  "NODE",
+        "name":  "Thakur Miraj Cinemas",
+        "category":  "CINEMA",
+        "address":  null,
+        "latitude":  19.2090644,
+        "longitude":  72.8725293,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=cinema"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "120 Feet Road",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Thakur Mall",
+                         "amenity":  "cinema",
+                         "name":  "Thakur Miraj Cinemas",
+                         "website":  "https://mirajcinemas.com/"
+                     }
+    },
+    {
+        "osm_id":  5268302358,
+        "osm_type":  "NODE",
+        "name":  "Pizza Hut",
+        "category":  "RESTAURANT",
+        "address":  null,
+        "latitude":  19.2085859,
+        "longitude":  72.8726559,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=restaurant"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "restaurant",
+                         "brand":  "Pizza Hut",
+                         "brand:wikidata":  "Q191615",
+                         "cuisine":  "pizza",
+                         "name":  "Pizza Hut",
+                         "name:hi":  "à¤ªà¤¿à¤œà¤¼à¥à¤œà¤¼à¤¾ à¤¹à¤Ÿ",
+                         "opening_hours":  "11:00 - 23:00"
+                     }
+    },
+    {
+        "osm_id":  5268302360,
+        "osm_type":  "NODE",
+        "name":  "ICICI Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2100034,
+        "longitude":  72.8691082,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "ICICI Bank",
+                         "brand:wikidata":  "Q1653258",
+                         "drive_through":  "yes",
+                         "name":  "ICICI Bank",
+                         "short_name":  "ICICI"
+                     }
+    },
+    {
+        "osm_id":  5268302361,
+        "osm_type":  "NODE",
+        "name":  "HDFC Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2098116,
+        "longitude":  72.8690249,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "HDFC Bank",
+                         "brand:wikidata":  "Q631047",
+                         "name":  "HDFC Bank",
+                         "short_name":  "HDFC"
+                     }
+    },
+    {
+        "osm_id":  5268302362,
+        "osm_type":  "NODE",
+        "name":  "Yes Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2098946,
+        "longitude":  72.8690406,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "Yes Bank",
+                         "brand:wikidata":  "Q2040394",
+                         "name":  "Yes Bank"
+                     }
+    },
+    {
+        "osm_id":  5268302363,
+        "osm_type":  "NODE",
+        "name":  "Bank of Maharashtra",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2097668,
+        "longitude":  72.8690164,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "Bank of Maharashtra",
+                         "brand:wikidata":  "Q2004304",
+                         "name":  "Bank of Maharashtra"
+                     }
+    },
+    {
+        "osm_id":  5268302364,
+        "osm_type":  "NODE",
+        "name":  "Canara Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2098667,
+        "longitude":  72.8690353,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "Canara Bank",
+                         "brand:en":  "Canara Bank",
+                         "brand:hi":  "à¤•à¥‡à¤¨à¤°à¤¾ à¤¬à¥ˆà¤‚à¤•",
+                         "brand:kn":  "à²•à³†à²¨à²°à²¾ à²¬à³à²¯à²¾à²‚à²•à³",
+                         "brand:pa":  "à¨•à©‡à¨¨à¨°à¨¾ à¨¬à©ˆà¨‚à¨•",
+                         "brand:pnb":  "Ú©ÛŒÙ†Ø±Ø§ Ø¨ÛŒÙ†Ú©",
+                         "brand:ur":  "Ú©ÛŒÙ†Ø±Ø§ Ø¨ÛŒÙ†Ú©",
+                         "brand:wikidata":  "Q2003777",
+                         "brand:wikipedia":  "en:Canara Bank",
+                         "brand:wikipedia:pa":  "à¨•à©‡à¨¨à¨°à¨¾ à¨¬à©ˆà¨‚à¨•",
+                         "name":  "Canara Bank",
+                         "name:en":  "Canara Bank",
+                         "name:hi":  "à¤•à¥‡à¤¨à¤°à¤¾ à¤¬à¥ˆà¤‚à¤•",
+                         "name:kn":  "à²•à³†à²¨à²°à²¾ à²¬à³à²¯à²¾à²‚à²•à³",
+                         "name:pa":  "à¨•à©‡à¨¨à¨°à¨¾ à¨¬à©ˆà¨‚à¨•",
+                         "name:pnb":  "Ú©ÛŒÙ†Ø±Ø§ Ø¨ÛŒÙ†Ú©",
+                         "name:ur":  "Ú©ÛŒÙ†Ø±Ø§ Ø¨ÛŒÙ†Ú©"
+                     }
+    },
+    {
+        "osm_id":  5268302365,
+        "osm_type":  "NODE",
+        "name":  "State Bank of India",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2113199,
+        "longitude":  72.8710472,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "brand":  "State Bank of India",
+                         "brand:wikidata":  "Q1340361",
+                         "name":  "State Bank of India",
+                         "opening_hours":  "9:00 - 15:00",
+                         "short_name":  "SBI"
+                     }
+    },
+    {
+        "osm_id":  5609861204,
+        "osm_type":  "NODE",
+        "name":  "IDBI Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2120177,
+        "longitude":  72.8717234,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "brand":  "IDBI Bank",
+                         "brand:wikidata":  "Q3633485",
+                         "name":  "IDBI Bank",
+                         "short_name":  "IDBI"
+                     }
+    },
+    {
+        "osm_id":  5609863966,
+        "osm_type":  "NODE",
+        "name":  "Sweet Bengal",
+        "category":  "CONFECTIONERY",
+        "address":  null,
+        "latitude":  19.212131,
+        "longitude":  72.8726175,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=confectionery"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:postcode":  "400101",
+                         "name":  "Sweet Bengal",
+                         "phone":  "+91 8879 1163 10 (WhatsApp)",
+                         "shop":  "confectionery"
+                     }
+    },
+    {
+        "osm_id":  5609870135,
+        "osm_type":  "NODE",
+        "name":  "Monginis",
+        "category":  "PASTRY",
+        "address":  null,
+        "latitude":  19.210592,
+        "longitude":  72.8732914,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=pastry"
+                                ],
+        "osm_tags":  {
+                         "brand":  "Monginis",
+                         "brand:wikidata":  "Q6899504",
+                         "diet:vegetarian":  "yes",
+                         "name":  "Monginis",
+                         "name:bn":  "à¦®à¦¨à¦œà¦¿à¦¨à¦¿à¦¸",
+                         "name:en":  "Monginis",
+                         "payment:cash":  "yes",
+                         "shop":  "pastry",
+                         "takeaway":  "yes"
+                     }
+    },
+    {
+        "osm_id":  5609870136,
+        "osm_type":  "NODE",
+        "name":  "S. K. Diagnostic Centre (Sonography Centre)",
+        "category":  "HEALTHCARE",
+        "address":  null,
+        "latitude":  19.211042,
+        "longitude":  72.8733677,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "healthcare=yes"
+                                ],
+        "osm_tags":  {
+                         "addr:housenumber":  "Shop no. 6, Evershine Millennium Paradise 48",
+                         "healthcare":  "yes",
+                         "name":  "S. K. Diagnostic Centre (Sonography Centre)"
+                     }
+    },
+    {
+        "osm_id":  5609870264,
+        "osm_type":  "NODE",
+        "name":  "Kotak Mahindra Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2104247,
+        "longitude":  72.8733634,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "bank",
+                         "brand":  "Kotak Mahindra Bank",
+                         "brand:wikidata":  "Q2040404",
+                         "name":  "Kotak Mahindra Bank"
+                     }
+    },
+    {
+        "osm_id":  5609870265,
+        "osm_type":  "NODE",
+        "name":  "Evershine Millenium Paradise Phase - V",
+        "category":  "APARTMENT",
+        "address":  null,
+        "latitude":  19.2111437,
+        "longitude":  72.873958,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "tourism=apartment"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "41 to 56",
+                         "addr:postcode":  "400101",
+                         "name":  "Evershine Millenium Paradise Phase - V",
+                         "tourism":  "apartment"
+                     }
+    },
+    {
+        "osm_id":  5609870266,
+        "osm_type":  "NODE",
+        "name":  "Nirvana",
+        "category":  "RESTAURANT",
+        "address":  null,
+        "latitude":  19.2117865,
+        "longitude":  72.873412,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=restaurant"
+                                ],
+        "osm_tags":  {
+                         "addr:housenumber":  "Shop no. 21, 22, 23, Evershine Millennium Paradise 50.",
+                         "amenity":  "restaurant",
+                         "cuisine":  "indian;chinese",
+                         "description":  "Vegetarian restaurant. Provides a good ambiancefor family meals.",
+                         "diet:vegetarian":  "only",
+                         "email":  "info@nirvana-restaurants.com",
+                         "name":  "Nirvana",
+                         "phone":  "+91 22 6692 2232;+91 22 6692 2233;+91 22 6698 9777;+91 22 2885 1430"
+                     }
+    },
+    {
+        "osm_id":  5609870267,
+        "osm_type":  "NODE",
+        "name":  "BMC Dadoji Kond Dev Maidaan",
+        "category":  "PLAYGROUND",
+        "address":  null,
+        "latitude":  19.2123614,
+        "longitude":  72.8720998,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=playground"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "playground",
+                         "name":  "BMC Dadoji Kond Dev Maidaan",
+                         "opening_hours":  "Mo-Su 05:00-12:00,16:00-21:00"
+                     }
+    },
+    {
+        "osm_id":  6066150031,
+        "osm_type":  "NODE",
+        "name":  "SVC Bank",
+        "category":  "BANK",
+        "address":  null,
+        "latitude":  19.2105537,
+        "longitude":  72.8696053,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=bank"
+                                ],
+        "osm_tags":  {
+                         "addr:postcode":  "400101",
+                         "amenity":  "bank",
+                         "atm":  "yes",
+                         "drive_through":  "yes",
+                         "name":  "SVC Bank"
+                     }
+    },
+    {
+        "osm_id":  7048041081,
+        "osm_type":  "NODE",
+        "name":  "DNA Multispeciality Hospital - Mumbai",
+        "category":  "HOSPITAL",
+        "address":  null,
+        "latitude":  19.2005212,
+        "longitude":  72.8714374,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=hospital"
+                                ],
+        "osm_tags":  {
+                         "addr:district":  "Mumbai",
+                         "addr:full":  "1st Floor, Whispering Palms Shopping Center,Next To Kokhandwala Sales Office, Akurli Road, Kandivali(E)",
+                         "addr:postcode":  "400101",
+                         "addr:state":  "Maharashtra",
+                         "amenity":  "hospital",
+                         "name":  "DNA Multispeciality Hospital - Mumbai",
+                         "source":  "OpenGovernmentData",
+                         "website":  "https://dnahospital.in/"
+                     }
+    },
+    {
+        "osm_id":  7429146813,
+        "osm_type":  "NODE",
+        "name":  "Main Garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2100321,
+        "longitude":  72.8696116,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Main Garden"
+                     }
+    },
+    {
+        "osm_id":  7484904587,
+        "osm_type":  "NODE",
+        "name":  "SS Car Junction",
+        "category":  "CAR_REPAIR",
+        "address":  null,
+        "latitude":  19.2128712,
+        "longitude":  72.8687591,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=car_repair"
+                                ],
+        "osm_tags":  {
+                         "name":  "SS Car Junction",
+                         "shop":  "car_repair"
+                     }
+    },
+    {
+        "osm_id":  8615092501,
+        "osm_type":  "NODE",
+        "name":  "Madrasi Kaapi House",
+        "category":  "CAFE",
+        "address":  null,
+        "latitude":  19.2114438,
+        "longitude":  72.873429,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=cafe"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "Next to Cotton Cottage, Building No. 50, Halley Building, Evershine, Thakur Village",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "120 feet Road",
+                         "amenity":  "cafe",
+                         "cuisine":  "coffee_shop;indian",
+                         "name":  "Madrasi Kaapi House",
+                         "opening_hours":  "Mo-Su 08:00-21:30",
+                         "outdoor_seating":  "no",
+                         "phone":  "+91 7021831206",
+                         "website":  "https://madrasi.in/"
+                     }
+    },
+    {
+        "osm_id":  8797441441,
+        "osm_type":  "NODE",
+        "name":  "Akurli Maternity Home",
+        "category":  "HOSPITAL",
+        "address":  null,
+        "latitude":  19.2076635,
+        "longitude":  72.877233,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=hospital"
+                                ],
+        "osm_tags":  {
+                         "addr:district":  "Mumbai",
+                         "addr:full":  "A-901, Thakur, Kandivali East, Mumbai",
+                         "addr:postcode":  "400101",
+                         "addr:state":  "Maharashtra",
+                         "amenity":  "hospital",
+                         "name":  "Akurli Maternity Home",
+                         "source":  "Local Knowledge"
+                     }
+    },
+    {
+        "osm_id":  8797549260,
+        "osm_type":  "NODE",
+        "name":  "ESIC Hospital",
+        "category":  "HOSPITAL",
+        "address":  null,
+        "latitude":  19.2071803,
+        "longitude":  72.8769761,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=hospital"
+                                ],
+        "osm_tags":  {
+                         "addr:district":  "Mumbai",
+                         "addr:full":  "Thakur Village, Kandivali East, Mumbai",
+                         "addr:postcode":  "400101",
+                         "addr:state":  "Maharashtra",
+                         "amenity":  "hospital",
+                         "name":  "ESIC Hospital",
+                         "source":  "Local Knowledge"
+                     }
+    },
+    {
+        "osm_id":  8959220642,
+        "osm_type":  "NODE",
+        "name":  "Sanjeevani Endoscopy Centre",
+        "category":  "healthcare=clinic",
+        "address":  null,
+        "latitude":  19.2118517,
+        "longitude":  72.8696125,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=clinic",
+                                    "healthcare=clinic"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "Alakananda Apartments, Dattani Park Rd, Thakur Village, Kandivali East",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Dattani Park Road",
+                         "amenity":  "clinic",
+                         "healthcare":  "clinic",
+                         "healthcare:speciality":  "endoscopy;gynaecological",
+                         "name":  "Sanjeevani Endoscopy Centre"
+                     }
+    },
+    {
+        "osm_id":  11430465716,
+        "osm_type":  "NODE",
+        "name":  "babri masjid",
+        "category":  "PLACE_OF_WORSHIP",
+        "address":  null,
+        "latitude":  19.2095964,
+        "longitude":  72.8801245,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=place_of_worship"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "place_of_worship",
+                         "denomination":  "sunni",
+                         "name":  "babri masjid",
+                         "power":  "switch",
+                         "religion":  "muslim",
+                         "service_times":  "21:00-23:00"
+                     }
+    },
+    {
+        "osm_id":  12009425718,
+        "osm_type":  "NODE",
+        "name":  "Liny Lingerie",
+        "category":  "CLOTHES",
+        "address":  null,
+        "latitude":  19.2043447,
+        "longitude":  72.8710381,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "shop=clothes"
+                                ],
+        "osm_tags":  {
+                         "clothes":  "underwear;women;lingerie;fashion",
+                         "name":  "Liny Lingerie",
+                         "shop":  "clothes"
+                     }
+    },
+    {
+        "osm_id":  13505618588,
+        "osm_type":  "NODE",
+        "name":  "DMW Thakur Village - Dimsum Momos Wontons",
+        "category":  "RESTAURANT",
+        "address":  null,
+        "latitude":  19.2108018,
+        "longitude":  72.8744902,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=restaurant"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "EMP 41",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Evershine Millennium Paradise, Thakur Village",
+                         "amenity":  "restaurant",
+                         "cuisine":  "asian",
+                         "diet:jain":  "yes",
+                         "diet:jain_vegetarian":  "yes",
+                         "diet:vegetarian":  "yes",
+                         "name":  "DMW Thakur Village - Dimsum Momos Wontons",
+                         "opening_hours":  "Mo-Su 11:00-01:00"
+                     }
+    },
+    {
+        "osm_id":  14462701592,
+        "osm_type":  "NODE",
+        "name":  "TURF",
+        "category":  "PLAYGROUND",
+        "address":  null,
+        "latitude":  19.2080544,
+        "longitude":  72.8710027,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=playground"
+                                ],
+        "osm_tags":  {
+                         "description":  "It is a turf to play sports.",
+                         "leisure":  "playground",
+                         "name":  "TURF"
+                     }
+    },
+    {
+        "osm_id":  277555167,
+        "osm_type":  "WAY",
+        "name":  "Jogging Park",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2098186,
+        "longitude":  72.8724141,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Jogging Park",
+                         "source":  "local_knowledge"
+                     }
+    },
+    {
+        "osm_id":  352780794,
+        "osm_type":  "WAY",
+        "name":  "Suburban Diagnostics",
+        "category":  "LABORATORY",
+        "address":  null,
+        "latitude":  19.2068251,
+        "longitude":  72.8723875,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "healthcare=laboratory"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:housenumber":  "Row House No.3,Aangan,opp. Thakur College",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "120 feet Road",
+                         "healthcare":  "laboratory",
+                         "name":  "Suburban Diagnostics",
+                         "operator":  "Suburban Diagnostics",
+                         "website":  "https://www.suburbandiagnostics.com/"
+                     }
+    },
+    {
+        "osm_id":  352802672,
+        "osm_type":  "WAY",
+        "name":  "Gundecha ground",
+        "category":  "SCHOOL",
+        "address":  null,
+        "latitude":  19.2118123,
+        "longitude":  72.8772321,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=school"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Mumbai",
+                         "addr:district":  "mumbai suburban",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Evershine Road",
+                         "amenity":  "school",
+                         "building":  "school",
+                         "name":  "Gundecha ground",
+                         "operator":  "Gundecha builders",
+                         "operator:type":  "private",
+                         "religion":  "no"
+                     }
+    },
+    {
+        "osm_id":  359277455,
+        "osm_type":  "WAY",
+        "name":  "Sai Mandir",
+        "category":  "PLACE_OF_WORSHIP",
+        "address":  null,
+        "latitude":  19.2003197,
+        "longitude":  72.8725776,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "amenity=place_of_worship"
+                                ],
+        "osm_tags":  {
+                         "amenity":  "place_of_worship",
+                         "building":  "yes",
+                         "name":  "Sai Mandir",
+                         "religion":  "hindu"
+                     }
+    },
+    {
+        "osm_id":  363871523,
+        "osm_type":  "WAY",
+        "name":  "Thakur Stadium",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2082307,
+        "longitude":  72.8751196,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Thakur Stadium"
+                     }
+    },
+    {
+        "osm_id":  758559013,
+        "osm_type":  "WAY",
+        "name":  "Evershine Dream Park",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2126511,
+        "longitude":  72.875599,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Evershine Dream Park",
+                         "wheelchair":  "no"
+                     }
+    },
+    {
+        "osm_id":  786325963,
+        "osm_type":  "WAY",
+        "name":  "BMC Dadoji Kondev Playground",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2125177,
+        "longitude":  72.8719806,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "BMC Dadoji Kondev Playground",
+                         "opening_hours":  "5:30-19:45"
+                     }
+    },
+    {
+        "osm_id":  786327606,
+        "osm_type":  "WAY",
+        "name":  "TBAF joggers park",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2098154,
+        "longitude":  72.8723827,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "TBAF joggers park",
+                         "opening_hours":  "06:00-11:00,17:00-21:00"
+                     }
+    },
+    {
+        "osm_id":  786333343,
+        "osm_type":  "WAY",
+        "name":  "Oberoi Gardens Main Garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2100288,
+        "longitude":  72.8696368,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Oberoi Gardens Main Garden"
+                     }
+    },
+    {
+        "osm_id":  786919122,
+        "osm_type":  "WAY",
+        "name":  "Mcgm playground at thakur village",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2062783,
+        "longitude":  72.8758791,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Mcgm playground at thakur village"
+                     }
+    },
+    {
+        "osm_id":  810414417,
+        "osm_type":  "WAY",
+        "name":  "BMC Garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2062641,
+        "longitude":  72.8790766,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "access":  "yes",
+                         "fee":  "no",
+                         "garden:type":  "municipal",
+                         "leisure":  "park",
+                         "name":  "BMC Garden"
+                     }
+    },
+    {
+        "osm_id":  810414418,
+        "osm_type":  "WAY",
+        "name":  "BMC Garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2070844,
+        "longitude":  72.8800253,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "access":  "yes",
+                         "fee":  "no",
+                         "garden:type":  "municipal",
+                         "leisure":  "park",
+                         "name":  "BMC Garden"
+                     }
+    },
+    {
+        "osm_id":  810415420,
+        "osm_type":  "WAY",
+        "name":  "Gundecha Park",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2123634,
+        "longitude":  72.8770856,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "leisure":  "park",
+                         "name":  "Gundecha Park"
+                     }
+    },
+    {
+        "osm_id":  813184453,
+        "osm_type":  "WAY",
+        "name":  "Gold\u0027s Gym Thakur Village",
+        "category":  "FITNESS_CENTRE",
+        "address":  null,
+        "latitude":  19.2129619,
+        "longitude":  72.8743314,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=fitness_centre"
+                                ],
+        "osm_tags":  {
+                         "building":  "yes",
+                         "leisure":  "fitness_centre",
+                         "name":  "Gold\u0027s Gym Thakur Village"
+                     }
+    },
+    {
+        "osm_id":  1001170216,
+        "osm_type":  "WAY",
+        "name":  "Formal Garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2000918,
+        "longitude":  72.8744427,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "addr:city":  "Kandivali",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Akurli Road",
+                         "leisure":  "park",
+                         "name":  "Formal Garden"
+                     }
+    },
+    {
+        "osm_id":  1138233179,
+        "osm_type":  "WAY",
+        "name":  "viceroy garden",
+        "category":  "PARK",
+        "address":  null,
+        "latitude":  19.2106595,
+        "longitude":  72.8725922,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=park"
+                                ],
+        "osm_tags":  {
+                         "access":  "yes",
+                         "addr:city":  "Mumbai",
+                         "addr:postcode":  "400101",
+                         "addr:street":  "Gokul Tower Rd",
+                         "leisure":  "park",
+                         "name":  "viceroy garden",
+                         "opening_hours":  "sunrise-sunset",
+                         "operator":  "viceroy residence",
+                         "operator:type":  "public"
+                     }
+    },
+    {
+        "osm_id":  1590913795,
+        "osm_type":  "WAY",
+        "name":  "TURF",
+        "category":  "PLAYGROUND",
+        "address":  null,
+        "latitude":  19.2080514,
+        "longitude":  72.8710549,
+        "source":  "OpenStreetMap",
+        "overall_accessibility_status":  "UNKNOWN",
+        "entrance_node_id":  null,
+        "original_categories":  [
+                                    "leisure=playground"
+                                ],
+        "osm_tags":  {
+                         "description":  "It is a turf to play sports.",
+                         "leisure":  "playground",
+                         "name":  "TURF"
+                     }
+    }
+]

@@ -1,0 +1,77 @@
+USE accessable_mumbai;
+
+START TRANSACTION;
+
+INSERT INTO places
+(
+    osm_id, osm_type, name, category, address,
+    latitude, longitude, source,
+    overall_accessibility_status, entrance_node_id
+)
+VALUES
+(1648175825, 'NODE', 'Samata Nagar', 'BUS_STATION', NULL, 19.2068605, 72.8697453, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2097757617, 'NODE', 'DMart', 'SUPERMARKET', NULL, 19.209008999999998, 72.8739023, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2097757619, 'NODE', 'Ricky Wines', 'ALCOHOL', NULL, 19.2120029, 72.8735054, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2097757621, 'NODE', 'Nature''s Basket', 'SUPERMARKET', NULL, 19.2123321, 72.8728884, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2298079810, 'NODE', 'Police Station, Thakur Village', 'POLICE', NULL, 19.2059514, 72.8729038, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2725113107, 'NODE', 'Kotak Mahindra Bank', 'ATM', NULL, 19.2072788, 72.8725186, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2820520132, 'NODE', 'HDFC ATM', 'ATM', NULL, 19.2063203, 72.8728436, 'OpenStreetMap', 'UNKNOWN', NULL),
+(2822421687, 'NODE', 'Axis Bank', 'BANK', NULL, 19.2126317, 72.8745388, 'OpenStreetMap', 'UNKNOWN', NULL),
+(3484958986, 'NODE', 'McDonald''s', 'FAST_FOOD', NULL, 19.2089112, 72.8726873, 'OpenStreetMap', 'UNKNOWN', NULL),
+(3484968657, 'NODE', 'Cafe Coffee Day', 'CAFE', NULL, 19.2088278, 72.8726793, 'OpenStreetMap', 'UNKNOWN', NULL),
+(3484977398, 'NODE', 'Saraswat Bank', 'BANK', NULL, 19.2092394, 72.8745359, 'OpenStreetMap', 'UNKNOWN', NULL),
+(4127946599, 'NODE', 'Apollo', 'PHARMACY', NULL, 19.2101427, 72.873974, 'OpenStreetMap', 'UNKNOWN', NULL),
+(4351002091, 'NODE', 'Peetuk', 'RESTAURANT', NULL, 19.2115773, 72.8744759, 'OpenStreetMap', 'UNKNOWN', NULL),
+(4624928646, 'NODE', 'HDFC Bank', 'ATM', NULL, 19.212065, 72.8744807, 'OpenStreetMap', 'UNKNOWN', NULL),
+(4624928647, 'NODE', 'ING', 'BANK', NULL, 19.2100644, 72.8743666, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302341, 'NODE', 'Inox Movie', 'CINEMA', NULL, 19.2120189, 72.8715978, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302353, 'NODE', 'Domino''s', 'FAST_FOOD', NULL, 19.2121002, 72.873334, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302357, 'NODE', 'Thakur Miraj Cinemas', 'CINEMA', NULL, 19.2090644, 72.8725293, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302358, 'NODE', 'Pizza Hut', 'RESTAURANT', NULL, 19.2085859, 72.8726559, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302360, 'NODE', 'ICICI Bank', 'BANK', NULL, 19.2100034, 72.8691082, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302361, 'NODE', 'HDFC Bank', 'BANK', NULL, 19.2098116, 72.8690249, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302362, 'NODE', 'Yes Bank', 'BANK', NULL, 19.2098946, 72.8690406, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302363, 'NODE', 'Bank of Maharashtra', 'BANK', NULL, 19.2097668, 72.8690164, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302364, 'NODE', 'Canara Bank', 'BANK', NULL, 19.2098667, 72.8690353, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5268302365, 'NODE', 'State Bank of India', 'BANK', NULL, 19.2113199, 72.8710472, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609861204, 'NODE', 'IDBI Bank', 'BANK', NULL, 19.2120177, 72.8717234, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609863966, 'NODE', 'Sweet Bengal', 'CONFECTIONERY', NULL, 19.212131, 72.8726175, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870135, 'NODE', 'Monginis', 'PASTRY', NULL, 19.210592, 72.8732914, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870136, 'NODE', 'S. K. Diagnostic Centre (Sonography Centre)', 'HEALTHCARE', NULL, 19.211042, 72.8733677, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870264, 'NODE', 'Kotak Mahindra Bank', 'BANK', NULL, 19.2104247, 72.8733634, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870265, 'NODE', 'Evershine Millenium Paradise Phase - V', 'APARTMENT', NULL, 19.2111437, 72.873958, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870266, 'NODE', 'Nirvana', 'RESTAURANT', NULL, 19.2117865, 72.873412, 'OpenStreetMap', 'UNKNOWN', NULL),
+(5609870267, 'NODE', 'BMC Dadoji Kond Dev Maidaan', 'PLAYGROUND', NULL, 19.2123614, 72.8720998, 'OpenStreetMap', 'UNKNOWN', NULL),
+(6066150031, 'NODE', 'SVC Bank', 'BANK', NULL, 19.2105537, 72.8696053, 'OpenStreetMap', 'UNKNOWN', NULL),
+(7048041081, 'NODE', 'DNA Multispeciality Hospital - Mumbai', 'HOSPITAL', NULL, 19.2005212, 72.8714374, 'OpenStreetMap', 'UNKNOWN', NULL),
+(7429146813, 'NODE', 'Main Garden', 'PARK', NULL, 19.2100321, 72.8696116, 'OpenStreetMap', 'UNKNOWN', NULL),
+(7484904587, 'NODE', 'SS Car Junction', 'CAR_REPAIR', NULL, 19.2128712, 72.8687591, 'OpenStreetMap', 'UNKNOWN', NULL),
+(8615092501, 'NODE', 'Madrasi Kaapi House', 'CAFE', NULL, 19.2114438, 72.873429, 'OpenStreetMap', 'UNKNOWN', NULL),
+(8797441441, 'NODE', 'Akurli Maternity Home', 'HOSPITAL', NULL, 19.2076635, 72.877233, 'OpenStreetMap', 'UNKNOWN', NULL),
+(8797549260, 'NODE', 'ESIC Hospital', 'HOSPITAL', NULL, 19.2071803, 72.8769761, 'OpenStreetMap', 'UNKNOWN', NULL),
+(8959220642, 'NODE', 'Sanjeevani Endoscopy Centre', 'healthcare=clinic', NULL, 19.2118517, 72.8696125, 'OpenStreetMap', 'UNKNOWN', NULL),
+(11430465716, 'NODE', 'babri masjid', 'PLACE_OF_WORSHIP', NULL, 19.2095964, 72.8801245, 'OpenStreetMap', 'UNKNOWN', NULL),
+(12009425718, 'NODE', 'Liny Lingerie', 'CLOTHES', NULL, 19.2043447, 72.8710381, 'OpenStreetMap', 'UNKNOWN', NULL),
+(13505618588, 'NODE', 'DMW Thakur Village - Dimsum Momos Wontons', 'RESTAURANT', NULL, 19.2108018, 72.8744902, 'OpenStreetMap', 'UNKNOWN', NULL),
+(14462701592, 'NODE', 'TURF', 'PLAYGROUND', NULL, 19.2080544, 72.8710027, 'OpenStreetMap', 'UNKNOWN', NULL),
+(277555167, 'WAY', 'Jogging Park', 'PARK', NULL, 19.2098186, 72.8724141, 'OpenStreetMap', 'UNKNOWN', NULL),
+(352780794, 'WAY', 'Suburban Diagnostics', 'LABORATORY', NULL, 19.2068251, 72.8723875, 'OpenStreetMap', 'UNKNOWN', NULL),
+(352802672, 'WAY', 'Gundecha ground', 'SCHOOL', NULL, 19.2118123, 72.8772321, 'OpenStreetMap', 'UNKNOWN', NULL),
+(359277455, 'WAY', 'Sai Mandir', 'PLACE_OF_WORSHIP', NULL, 19.2003197, 72.8725776, 'OpenStreetMap', 'UNKNOWN', NULL),
+(363871523, 'WAY', 'Thakur Stadium', 'PARK', NULL, 19.2082307, 72.8751196, 'OpenStreetMap', 'UNKNOWN', NULL),
+(758559013, 'WAY', 'Evershine Dream Park', 'PARK', NULL, 19.2126511, 72.875599, 'OpenStreetMap', 'UNKNOWN', NULL),
+(786325963, 'WAY', 'BMC Dadoji Kondev Playground', 'PARK', NULL, 19.2125177, 72.8719806, 'OpenStreetMap', 'UNKNOWN', NULL),
+(786327606, 'WAY', 'TBAF joggers park', 'PARK', NULL, 19.2098154, 72.8723827, 'OpenStreetMap', 'UNKNOWN', NULL),
+(786333343, 'WAY', 'Oberoi Gardens Main Garden', 'PARK', NULL, 19.2100288, 72.8696368, 'OpenStreetMap', 'UNKNOWN', NULL),
+(786919122, 'WAY', 'Mcgm playground at thakur village', 'PARK', NULL, 19.2062783, 72.8758791, 'OpenStreetMap', 'UNKNOWN', NULL),
+(810414417, 'WAY', 'BMC Garden', 'PARK', NULL, 19.2062641, 72.8790766, 'OpenStreetMap', 'UNKNOWN', NULL),
+(810414418, 'WAY', 'BMC Garden', 'PARK', NULL, 19.2070844, 72.8800253, 'OpenStreetMap', 'UNKNOWN', NULL),
+(810415420, 'WAY', 'Gundecha Park', 'PARK', NULL, 19.2123634, 72.8770856, 'OpenStreetMap', 'UNKNOWN', NULL),
+(813184453, 'WAY', 'Gold''s Gym Thakur Village', 'FITNESS_CENTRE', NULL, 19.2129619, 72.8743314, 'OpenStreetMap', 'UNKNOWN', NULL),
+(1001170216, 'WAY', 'Formal Garden', 'PARK', NULL, 19.2000918, 72.8744427, 'OpenStreetMap', 'UNKNOWN', NULL),
+(1138233179, 'WAY', 'viceroy garden', 'PARK', NULL, 19.2106595, 72.8725922, 'OpenStreetMap', 'UNKNOWN', NULL),
+(1590913795, 'WAY', 'TURF', 'PLAYGROUND', NULL, 19.2080514, 72.8710549, 'OpenStreetMap', 'UNKNOWN', NULL)
+ON DUPLICATE KEY UPDATE
+    osm_id = VALUES(osm_id);
+
+COMMIT;

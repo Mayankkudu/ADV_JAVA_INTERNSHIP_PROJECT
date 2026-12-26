@@ -7,3 +7,5 @@ target/
 data/osm/*.json
 !.gitkeep
 uploads/
+
+/backups/
