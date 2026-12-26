@@ -1,6 +1,8 @@
 package com.accessablemumbai.web.controller;
 
 import com.accessablemumbai.core.model.Place;
+import com.accessablemumbai.web.dto.PlaceFacilityResponse;
+import com.accessablemumbai.web.service.PlaceFacilityService;
 import com.accessablemumbai.web.service.PlaceService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +17,11 @@ import java.util.List;
 @RequestMapping("/api/places")
 public class PlaceController {
     private final PlaceService placeService;
+    private final PlaceFacilityService placeFacilityService;
 
-    public PlaceController(PlaceService placeService) {
+    public PlaceController(PlaceService placeService, PlaceFacilityService placeFacilityService) {
         this.placeService = placeService;
+        this.placeFacilityService = placeFacilityService;
     }
 
     @GetMapping
@@ -30,5 +34,10 @@ public class PlaceController {
     @GetMapping("/{id}")
     public ResponseEntity<Place> getById(@PathVariable long id) {
         return ResponseEntity.of(placeService.findById(id));
+    }
+
+    @GetMapping("/{id}/facilities")
+    public List<PlaceFacilityResponse> getFacilities(@PathVariable long id) {
+        return placeFacilityService.findFacilitiesForPlace(id);
     }
 }

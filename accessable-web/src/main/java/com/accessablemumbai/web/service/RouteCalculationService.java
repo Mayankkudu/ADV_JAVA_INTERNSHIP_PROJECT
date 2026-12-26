@@ -52,7 +52,40 @@ public class RouteCalculationService {
 
     @Transactional(readOnly = true)
     public RouteResult calculate(RouteCalculationRequest request, Long authenticatedUserId) {
+        validateEndpointArgs(
+                request.startNodeId(),
+                request.startPlaceId(),
+                request.startLatitude(),
+                request.startLongitude(),
+                "start");
+        validateEndpointArgs(
+                request.endNodeId(),
+                request.endPlaceId(),
+                request.endLatitude(),
+                request.endLongitude(),
+                "destination");
+
         List<RouteNodeEntity> nodeEntities = routeNodeRepository.findAll();
+        if (nodeEntities.isEmpty()) {
+            // Validate referenced places still exist (404 if bad placeId), then return honest NO_ROUTE.
+            if (request.startPlaceId() != null) {
+                requirePlace(request.startPlaceId(), "start");
+            }
+            if (request.endPlaceId() != null) {
+                requirePlace(request.endPlaceId(), "destination");
+            }
+            return new RouteResult(
+                    false,
+                    0.0,
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of("No routing graph nodes are currently loaded in the database."),
+                    "NO_ROUTE",
+                    "No accessible route available because the pedestrian routing graph is empty.");
+        }
+
         long startNodeId = resolveEndpointNodeId(
                 request.startNodeId(),
                 request.startPlaceId(),
@@ -89,6 +122,28 @@ public class RouteCalculationService {
         return dijkstraRouter.calculateRoute(nodes, edges, startNodeId, endNodeId, preferences, blockedNodes, blockedEdges);
     }
 
+    private static void validateEndpointArgs(
+            Long nodeId,
+            Long placeId,
+            BigDecimal latitude,
+            BigDecimal longitude,
+            String label) {
+        if ((latitude != null) != (longitude != null)) {
+            throw new BadRequestException("Both latitude and longitude are required for " + label + " coordinates");
+        }
+        if (nodeId == null && placeId == null && latitude == null) {
+            throw new BadRequestException("Provide nodeId, placeId, or coordinates for " + label);
+        }
+    }
+
+    private PlaceEntity requirePlace(Long placeId, String label) {
+        if (placeId <= 0) {
+            throw new ResourceNotFoundException("Requested " + label + " place not found");
+        }
+        return placeRepository.findById(placeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Requested " + label + " place not found"));
+    }
+
     private long resolveEndpointNodeId(
             Long nodeId,
             Long placeId,
@@ -103,20 +158,16 @@ public class RouteCalculationService {
             return nodeId;
         }
         if (placeId != null) {
-            if (placeId <= 0) {
-                throw new ResourceNotFoundException("Requested " + label + " place not found");
-            }
-            PlaceEntity place = placeRepository.findById(placeId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Requested " + label + " place not found"));
+            PlaceEntity place = requirePlace(placeId, label);
             if (place.getEntranceNodeId() != null) {
-                return place.getEntranceNodeId();
+                long entranceId = place.getEntranceNodeId();
+                if (allNodes.stream().anyMatch(n -> n.getNodeId().equals(entranceId))) {
+                    return entranceId;
+                }
             }
             return findNearestNode(place.getLatitude().doubleValue(), place.getLongitude().doubleValue(), allNodes, label);
         }
-        if (latitude != null && longitude != null) {
-            return findNearestNode(latitude.doubleValue(), longitude.doubleValue(), allNodes, label);
-        }
-        throw new BadRequestException("Provide nodeId, placeId, or coordinates for " + label);
+        return findNearestNode(latitude.doubleValue(), longitude.doubleValue(), allNodes, label);
     }
 
     private static long findNearestNode(

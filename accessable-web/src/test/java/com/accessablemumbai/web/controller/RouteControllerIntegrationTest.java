@@ -2,12 +2,14 @@ package com.accessablemumbai.web.controller;
 
 import com.accessablemumbai.web.persistence.entity.AccessibilityStatus;
 import com.accessablemumbai.web.persistence.entity.BarrierEntity;
+import com.accessablemumbai.web.persistence.entity.PlaceEntity;
 import com.accessablemumbai.web.persistence.entity.ReviewStatus;
 import com.accessablemumbai.web.persistence.entity.RouteEdgeEntity;
 import com.accessablemumbai.web.persistence.entity.RouteNodeEntity;
 import com.accessablemumbai.web.persistence.entity.UserEntity;
 import com.accessablemumbai.web.persistence.entity.UserRole;
 import com.accessablemumbai.web.persistence.repository.BarrierRepository;
+import com.accessablemumbai.web.persistence.repository.PlaceRepository;
 import com.accessablemumbai.web.persistence.repository.RouteEdgeRepository;
 import com.accessablemumbai.web.persistence.repository.RouteNodeRepository;
 import com.accessablemumbai.web.persistence.repository.UserRepository;
@@ -40,25 +42,31 @@ class RouteControllerIntegrationTest {
     private RouteEdgeRepository routeEdgeRepository;
 
     @Autowired
+    private PlaceRepository placeRepository;
+
+    @Autowired
     private BarrierRepository barrierRepository;
 
     @Autowired
     private UserRepository userRepository;
 
     @Test
-    void calculatesRouteAndRespectsApprovedBarriersAndAvoidUnknown() throws Exception {
+    void calculatesRouteAcrossNodesPlacesAndCoordinatesWithConstraints() throws Exception {
         RouteNodeEntity node1 = saveNode(19.2050, 72.8740, "Start Gate");
         RouteNodeEntity node2 = saveNode(19.2055, 72.8745, "Mid Crossing");
         RouteNodeEntity node3 = saveNode(19.2060, 72.8750, "Destination Park");
 
+        PlaceEntity startPlace = savePlace("Route Start Clinic", -950001L, 19.20501, 72.87401, node1.getNodeId());
+        PlaceEntity endPlace = savePlace("Route End Park", -950002L, 19.20599, 72.87499, null);
+
         // Direct 1 -> 3 has UNKNOWN accessibility; 1 -> 2 -> 3 is ACCESSIBLE.
         RouteEdgeEntity unknownDirect = saveEdge(
-                node1.getNodeId(), node3.getNodeId(), 30.0, AccessibilityStatus.UNKNOWN, null, null, false);
+                node1.getNodeId(), node3.getNodeId(), 30.0, AccessibilityStatus.UNKNOWN, null, null, false, false);
         RouteEdgeEntity accessible12 = saveEdge(
-                node1.getNodeId(), node2.getNodeId(), 40.0, AccessibilityStatus.ACCESSIBLE, 140.0, 2.0, false);
-        saveEdge(node2.getNodeId(), node3.getNodeId(), 40.0, AccessibilityStatus.ACCESSIBLE, 140.0, 2.0, false);
+                node1.getNodeId(), node2.getNodeId(), 40.0, AccessibilityStatus.ACCESSIBLE, 140.0, 2.0, false, false);
+        saveEdge(node2.getNodeId(), node3.getNodeId(), 40.0, AccessibilityStatus.ACCESSIBLE, 140.0, 2.0, false, false);
 
-        // With avoidUnknown=false, shortest 30m UNKNOWN edge is usable with warning.
+        // 1. Node IDs with avoidUnknown=false: UNKNOWN is allowed (not treated as INACCESSIBLE).
         mockMvc.perform(post("/api/routes/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -73,9 +81,57 @@ class RouteControllerIntegrationTest {
                 .andExpect(jsonPath("$.routeFound").value(true))
                 .andExpect(jsonPath("$.totalDistanceMeters").value(30.0))
                 .andExpect(jsonPath("$.edgeIds[0]").value(unknownDirect.getEdgeId()))
+                .andExpect(jsonPath("$.coordinates.length()").value(2))
+                .andExpect(jsonPath("$.directions.length()").value(2))
                 .andExpect(jsonPath("$.warnings[0]").exists());
 
-        // With avoidUnknown=true, takes 80m ACCESSIBLE detour.
+        // 2. Place IDs with avoidUnknown=true: takes 80m ACCESSIBLE detour.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startPlaceId": %d,
+                                  "endPlaceId": %d,
+                                  "stepFree": true,
+                                  "avoidUnknown": true,
+                                  "minWidthCm": 120.0,
+                                  "maxSlopePercent": 5.0
+                                }
+                                """.formatted(startPlace.getPlaceId(), endPlace.getPlaceId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(true))
+                .andExpect(jsonPath("$.totalDistanceMeters").value(80.0));
+
+        // 3. Coordinate pairs resolve nearest nodes and honor width/slope constraints.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startLatitude": 19.2050,
+                                  "startLongitude": 72.8740,
+                                  "endLatitude": 19.2060,
+                                  "endLongitude": 72.8750,
+                                  "stepFree": true,
+                                  "avoidUnknown": true,
+                                  "minWidthCm": 160.0
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+
+        // 4. PENDING barrier does NOT block the route; APPROVED barrier DOES block it.
+        UserEntity user = saveUser("qa_route_bar@example.invalid");
+        BarrierEntity pendingBarrier = new BarrierEntity();
+        pendingBarrier.setUserId(user.getUserId());
+        pendingBarrier.setEdgeId(accessible12.getEdgeId());
+        pendingBarrier.setBarrierType("BLOCKED");
+        pendingBarrier.setDescription("Pending obstacle");
+        pendingBarrier.setLatitude(new BigDecimal("19.2052"));
+        pendingBarrier.setLongitude(new BigDecimal("72.8742"));
+        pendingBarrier.setStatus(ReviewStatus.PENDING);
+        barrierRepository.saveAndFlush(pendingBarrier);
+
         mockMvc.perform(post("/api/routes/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -87,20 +143,10 @@ class RouteControllerIntegrationTest {
                                 }
                                 """.formatted(node1.getNodeId(), node3.getNodeId())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.routeFound").value(true))
-                .andExpect(jsonPath("$.totalDistanceMeters").value(80.0));
+                .andExpect(jsonPath("$.routeFound").value(true));
 
-        // Approved barrier on accessible12 causes NO_ROUTE when avoidUnknown=true.
-        UserEntity user = saveUser("qa_route_bar@example.invalid");
-        BarrierEntity approvedBarrier = new BarrierEntity();
-        approvedBarrier.setUserId(user.getUserId());
-        approvedBarrier.setEdgeId(accessible12.getEdgeId());
-        approvedBarrier.setBarrierType("BLOCKED");
-        approvedBarrier.setDescription("Approved obstacle");
-        approvedBarrier.setLatitude(new BigDecimal("19.2052"));
-        approvedBarrier.setLongitude(new BigDecimal("72.8742"));
-        approvedBarrier.setStatus(ReviewStatus.APPROVED);
-        barrierRepository.saveAndFlush(approvedBarrier);
+        pendingBarrier.setStatus(ReviewStatus.APPROVED);
+        barrierRepository.saveAndFlush(pendingBarrier);
 
         mockMvc.perform(post("/api/routes/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -118,11 +164,122 @@ class RouteControllerIntegrationTest {
     }
 
     @Test
-    void rejectsMissingEndpointsOrInvalidSlopeRange() throws Exception {
+    void excludesBlockedAndStairsEdgesForStepFreePreference() throws Exception {
+        RouteNodeEntity node1 = saveNode(19.2070, 72.8750, "A");
+        RouteNodeEntity node2 = saveNode(19.2075, 72.8755, "B");
+
+        saveEdge(node1.getNodeId(), node2.getNodeId(), 25.0, AccessibilityStatus.ACCESSIBLE, 150.0, 1.0, false, true);
+        saveEdge(node1.getNodeId(), node2.getNodeId(), 30.0, AccessibilityStatus.PARTIAL, 150.0, 0.0, true, false);
+
         mockMvc.perform(post("/api/routes/calculate")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"maxSlopePercent\": 120.0}"))
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "stepFree": true,
+                                  "avoidUnknown": false
+                                }
+                                """.formatted(node1.getNodeId(), node2.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+
+        // Allowing stairs (stepFree=false) uses the non-blocked stairs edge.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "stepFree": false,
+                                  "avoidUnknown": false
+                                }
+                                """.formatted(node1.getNodeId(), node2.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(true))
+                .andExpect(jsonPath("$.totalDistanceMeters").value(30.0));
+    }
+
+    @Test
+    void emptyGraphReturnsHonestNoRouteForValidCoordinatesAndPlaces() throws Exception {
+        barrierRepository.deleteAll();
+        routeEdgeRepository.deleteAll();
+        placeRepository.deleteAll();
+        routeNodeRepository.deleteAll();
+
+        PlaceEntity startPlace = savePlace("Empty Graph Start", -950003L, 19.2050, 72.8740, null);
+        PlaceEntity endPlace = savePlace("Empty Graph End", -950004L, 19.2060, 72.8750, null);
+
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startLatitude": 19.2050,
+                                  "startLongitude": 72.8740,
+                                  "endLatitude": 19.2060,
+                                  "endLongitude": 72.8750
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"))
+                .andExpect(jsonPath("$.coordinates.length()").value(0));
+
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startPlaceId": %d,
+                                  "endPlaceId": %d
+                                }
+                                """.formatted(startPlace.getPlaceId(), endPlace.getPlaceId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+    }
+
+    @Test
+    void rejectsIncompleteOrInvalidCoordinatesAndMissingEndpoints() throws Exception {
+        // Incomplete start coordinate pair.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startLatitude": 19.2050,
+                                  "endLatitude": 19.2060,
+                                  "endLongitude": 72.8750
+                                }
+                                """))
                 .andExpect(status().isBadRequest());
+
+        // Incomplete destination coordinate pair.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startLatitude": 19.2050,
+                                  "startLongitude": 72.8740,
+                                  "endLongitude": 72.8750
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        // Out-of-bounds latitude and slope > 100.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startLatitude": 95.0,
+                                  "startLongitude": 72.8740,
+                                  "endLatitude": 19.2060,
+                                  "endLongitude": 72.8750,
+                                  "maxSlopePercent": 120.0
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.startLatitude").exists())
+                .andExpect(jsonPath("$.fields.maxSlopePercent").exists());
     }
 
     private RouteNodeEntity saveNode(double lat, double lon, String landmark) {
@@ -133,6 +290,18 @@ class RouteControllerIntegrationTest {
         return routeNodeRepository.saveAndFlush(node);
     }
 
+    private PlaceEntity savePlace(String name, long osmId, double lat, double lon, Long entranceNodeId) {
+        PlaceEntity place = new PlaceEntity();
+        place.setOsmId(osmId);
+        place.setName(name);
+        place.setCategory("park");
+        place.setLatitude(BigDecimal.valueOf(lat));
+        place.setLongitude(BigDecimal.valueOf(lon));
+        place.setOverallAccessibilityStatus(AccessibilityStatus.UNKNOWN);
+        place.setEntranceNodeId(entranceNodeId);
+        return placeRepository.saveAndFlush(place);
+    }
+
     private RouteEdgeEntity saveEdge(
             long fromNode,
             long toNode,
@@ -140,7 +309,8 @@ class RouteControllerIntegrationTest {
             AccessibilityStatus status,
             Double widthCm,
             Double slopePercent,
-            boolean hasStairs) {
+            boolean hasStairs,
+            boolean blocked) {
         RouteEdgeEntity edge = new RouteEdgeEntity();
         edge.setFromNode(fromNode);
         edge.setToNode(toNode);
@@ -149,6 +319,7 @@ class RouteControllerIntegrationTest {
         edge.setWidthCm(widthCm == null ? null : BigDecimal.valueOf(widthCm));
         edge.setSlopePercent(slopePercent == null ? null : BigDecimal.valueOf(slopePercent));
         edge.setHasStairs(hasStairs);
+        edge.setBlocked(blocked);
         return routeEdgeRepository.saveAndFlush(edge);
     }
 

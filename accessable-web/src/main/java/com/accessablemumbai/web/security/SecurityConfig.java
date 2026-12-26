@@ -52,7 +52,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/api/system/info", "/actuator/health", "/actuator/info")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/places", "/api/places/*", "/api/barriers")
+                        .requestMatchers(HttpMethod.GET, "/api/places", "/api/places/*", "/api/places/*/facilities", "/api/barriers")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/logout", "/api/routes/calculate")
                         .permitAll()

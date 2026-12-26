@@ -1,8 +1,11 @@
 package com.accessablemumbai.web.controller;
 
 import com.accessablemumbai.core.model.Place;
+import com.accessablemumbai.web.dto.PlaceFacilityResponse;
 import com.accessablemumbai.web.security.SecurityConfig;
+import com.accessablemumbai.web.service.PlaceFacilityService;
 import com.accessablemumbai.web.service.PlaceService;
+import com.accessablemumbai.web.service.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -10,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +32,9 @@ class PlaceControllerTest {
 
     @MockitoBean
     private PlaceService placeService;
+
+    @MockitoBean
+    private PlaceFacilityService placeFacilityService;
 
     @Test
     void listPlacesForwardsFiltersAndReturnsJsonArray() throws Exception {
@@ -63,6 +70,24 @@ class PlaceControllerTest {
         when(placeService.findById(999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/places/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void getFacilitiesReturnsListAnd404WhenPlaceMissing() throws Exception {
+        when(placeFacilityService.findFacilitiesForPlace(10L)).thenReturn(List.of(
+                new PlaceFacilityResponse(
+                        10L, 1L, "Wheelchair Ramp", "MOBILITY", "Step-free ramp",
+                        "YES", new BigDecimal("7.50"), "percent_slope", null, null)));
+        when(placeFacilityService.findFacilitiesForPlace(999L))
+                .thenThrow(new ResourceNotFoundException("Place not found"));
+
+        mockMvc.perform(get("/api/places/10/facilities"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].facilityName").value("Wheelchair Ramp"))
+                .andExpect(jsonPath("$[0].status").value("YES"));
+
+        mockMvc.perform(get("/api/places/999/facilities"))
                 .andExpect(status().isNotFound());
     }
 }
