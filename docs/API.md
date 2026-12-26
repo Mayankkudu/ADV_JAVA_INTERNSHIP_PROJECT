@@ -12,6 +12,21 @@
 | GET | `/api/barriers` | View published reports |
 | POST | `/api/surveys` | Submit a volunteer survey |
 
+## Implemented Phase 1 place API
+
+`GET /api/places` returns demonstration places. Optional filters are `query` and `category`.
+
+Examples:
+
+```text
+GET /api/places
+GET /api/places?category=park
+GET /api/places?query=clinic
+GET /api/places/1
+```
+
+The current records are clearly demonstration data and will be replaced by database-backed OSM/imported records.
+
 These contracts are initial team agreements and must be changed only after communication with all members.
 
 ## Phase 0 verification endpoint
