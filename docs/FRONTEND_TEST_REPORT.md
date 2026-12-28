@@ -70,6 +70,9 @@ A complete JDK 21 full-suite rerun has not yet been verified.
 | Keyboard-only navigation | **PASS** | Tab and Shift+Tab navigation worked. |
 | Visible keyboard focus | **PASS** | Focus outline was visible on interactive controls. |
 | Enter/Space activation | **PASS** | Tested keyboard activation worked. |
+| Mobile viewport | **PASS — user tested** | User reported successful mobile viewport testing. |
+| Browser zoom at 200% | **PASS — user tested** | User reported successful 200% zoom testing. |
+| Registration/login/logout | **PASS — user reported** | User reported successful sign-up, sign-in and sign-out testing. |
 | Empty routing graph message | **PASS** | Correctly displayed that no accessible route was available because the routing graph was empty. |
 | Actual route calculation | **NOT TESTED** | No route nodes or edges are currently loaded. |
 
@@ -112,8 +115,8 @@ An empty facility response does not mean the place has no facilities. It means n
 | Anonymous `/api/preferences` request | **PASS — HTTP 401** |
 | Updated anonymous authentication controller test | **PASS** |
 | Browser console after favicon and authentication fixes | **PASS — user reported no console errors** |
-| Full registration workflow | **NOT TESTED** |
-| Full login/logout workflow | **NOT TESTED** |
+| Full registration workflow | **PASS — user reported** |
+| Full login/logout workflow | **PASS — user reported** |
 | Authenticated preferences workflow | **NOT TESTED** |
 | Admin review authorization workflow | **NOT TESTED** |
 
@@ -125,11 +128,8 @@ The favicon is linked from `/assets/favicon.svg`. The accessibility stylesheet i
 
 The following checks have not yet been completed and must not be treated as passing:
 
-1. Mobile viewport and responsive layout verification.
-2. Browser zoom at 200%.
-3. Screen-reader testing and live announcement verification.
+1. Screen-reader testing and live announcement verification.
 4. Actual facility record rendering.
-5. Registration, login and logout workflows.
 6. Preferences workflow for an authenticated user.
 7. Barrier submission workflow.
 8. Volunteer survey submission workflow.
