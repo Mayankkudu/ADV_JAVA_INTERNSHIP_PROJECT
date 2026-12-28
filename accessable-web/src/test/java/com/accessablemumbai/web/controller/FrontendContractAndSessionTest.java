@@ -150,11 +150,13 @@ class FrontendContractAndSessionTest {
 
         assertTrue(session.isInvalid());
 
-        // Subsequent requests without valid session return 401.
-        mockMvc.perform(get("/api/auth/me"))
-                .andExpect(status().isUnauthorized());
-        mockMvc.perform(get("/api/preferences"))
-                .andExpect(status().isUnauthorized());
+        // Guest requests without a valid session return 204.
+mockMvc.perform(get("/api/auth/me"))
+        .andExpect(status().isNoContent());
+
+// Preferences still require authentication.
+mockMvc.perform(get("/api/preferences"))
+        .andExpect(status().isUnauthorized());
     }
 
     @Test
