@@ -1,0 +1,277 @@
+/* ==================================================
+   ACCESSABLE MUMBAI
+   MEMBER 3 - DAY 3
+   Accessible Application Enhancements
+================================================== */
+
+/* Visible keyboard focus */
+:focus-visible {
+    outline: 3px solid #ffbf00 !important;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+/* Skip navigation link */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 10000;
+    padding: 12px 18px;
+    background: #ffffff;
+    color: #123f63;
+    border: 2px solid #123f63;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+/* Main application */
+#main-workspace {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Header */
+.app-header {
+    width: 100%;
+}
+
+.header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Workspace */
+.workspace-grid,
+.sidebar-panel,
+.map-column,
+.map-card {
+    min-width: 0;
+}
+
+/* Navigation */
+.tab-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tab-btn {
+    min-height: 44px;
+    cursor: pointer;
+}
+
+/* Form labels and controls */
+.form-group {
+    min-width: 0;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    max-width: 100%;
+    min-height: 42px;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+button {
+    cursor: pointer;
+}
+
+.btn {
+    min-height: 40px;
+}
+
+.btn:focus-visible,
+.tab-btn:focus-visible {
+    outline: 3px solid #ffbf00 !important;
+    outline-offset: 3px;
+}
+
+/* Lists and feedback */
+.item-list,
+.feedback-box,
+.global-banner {
+    overflow-wrap: anywhere;
+}
+
+.helper-text,
+.item-card-meta,
+.disclaimer-box {
+    line-height: 1.6;
+}
+
+/* Map */
+.map-card {
+    width: 100%;
+    overflow: hidden;
+}
+
+#map {
+    width: 100%;
+    min-height: 350px;
+}
+
+/* Accessibility legend */
+.legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-badge {
+    display: inline-block;
+    font-weight: 700;
+}
+
+/* High contrast mode */
+.high-contrast {
+    --focus-color: #ffbf00;
+}
+
+.high-contrast :focus-visible {
+    outline: 4px solid #ffbf00 !important;
+    outline-offset: 4px;
+}
+
+/* Large text mode */
+.large-text {
+    font-size: 1.15rem;
+}
+
+.large-text input,
+.large-text select,
+.large-text textarea,
+.large-text button {
+    font-size: inherit;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .header-inner {
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map-column {
+        width: 100%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .app-header {
+        padding: 14px;
+    }
+
+    .header-inner {
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .header-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .tab-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tab-btn {
+        width: 100%;
+    }
+
+    .form-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .btn-row {
+        flex-wrap: wrap;
+    }
+
+    .btn-row .btn {
+        max-width: 100%;
+    }
+
+    #map {
+        min-height: 300px;
+    }
+
+    .map-toolbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .map-toolbar-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .legend-strip {
+        gap: 6px;
+    }
+}
+
+/* Small mobile */
+@media (max-width: 380px) {
+    .tab-nav {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .header-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #map {
+        min-height: 260px;
+    }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

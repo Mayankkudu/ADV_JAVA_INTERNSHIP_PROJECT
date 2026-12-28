@@ -56,7 +56,7 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<AuthUserResponse> me(@AuthenticationPrincipal AppUserPrincipal principal) {
         if (principal == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(authService.toResponse(principal));
     }
