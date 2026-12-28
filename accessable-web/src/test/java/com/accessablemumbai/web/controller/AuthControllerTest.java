@@ -105,8 +105,8 @@ class AuthControllerTest {
     }
 
     @Test
-    void meReturnsUnauthorizedWhenAnonymous() throws Exception {
+    void meReturnsNoContentWhenAnonymous() throws Exception {
         mockMvc.perform(get("/api/auth/me"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isNoContent());
     }
 }

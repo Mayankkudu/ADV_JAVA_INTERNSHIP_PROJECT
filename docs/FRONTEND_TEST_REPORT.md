@@ -1,7 +1,7 @@
 # AccessAble Mumbai — Frontend & Integration Test Report (Member 3)
 
-**Date:** 2026-12-26  
-**Branch:** `feature/frontend-map`  
+**Date:** 2026-12-28
+**Branch:** `feature/frontend-map`
 **Repository:** `ACCESSABLE-MUMBAI-TEAM`
 
 ---
@@ -10,110 +10,157 @@
 
 | Category | Scope | Result | Notes |
 |---|---|---|---|
-| JavaScript syntax | `node --check` on `config.js`, `api.js`, `map.js`, `app.js` | **PASSED** (4/4) | Zero syntax errors |
-| Static frontend verification | Custom Node script checking asset paths, Leaflet 1.9.4 CDN links, 128 `byId()` DOM bindings, pilot center & bounding box, 5 status states, canonical `start*`/`end*` route fields, no `localStorage`, responsive/theme CSS rules | **PASSED** (13/13 checks) | Executed after final frontend edits |
-| Maven compile & resource packaging | `mvn test-compile` on JDK 21 (`accessable-core`, `accessable-web`, `survey-client`) | **PASSED** | All 6 static files packaged into `accessable-web/target/classes/static/` |
-| Maven unit & WebMVC tests (JDK 21) | `ProjectConstantsTest`, `DijkstraRouterTest`, `AuthControllerTest`, `PlaceControllerTest`, `PreferencesControllerTest`, `SurveyAndBarrierSecurityControllerTest`, `PlaceMapperTest`, `PlaceServiceTest` | **PASSED** (28/28 tests) | 7 in `accessable-core` + 21 in `accessable-web` |
-| Maven full suite (default system JDK 25) | `mvn test` with system default JDK 25.0.4.1 | **FAILED** (7 core passed; 7 web passed; 25 web errored) | 14 Mockito `@WebMvcTest` failed due to Byte Buddy lacking Java 25 support; 11 DB tests failed due to missing MySQL/DB env |
-| DB-backed Spring Boot integration tests | `AccessableMumbaiApplicationTests`, `AuthAndPreferencesIntegrationTest`, `RouteControllerIntegrationTest`, `SurveyAndBarrierWorkflowIntegrationTest`, `PlaceRepositoryIntegrationTest`, `ReviewTransactionRollbackTest` | **BLOCKED** (11 errors) | MySQL port `127.0.0.1:3306` unreachable and `.env` / `DB_USERNAME` / `DB_PASSWORD` not configured |
-| Live server + interactive browser E2E test | Booting Spring Boot and testing UI flows in a browser | **NOT PERFORMED (BLOCKED)** | Requires MySQL 8 running with `database/schema.sql` and `.env` credentials |
+| JavaScript syntax | `config.js`, `api.js`, `map.js`, `app.js` | **PASSED (4/4)** | Earlier syntax verification passed. After the facilities changes, `api.js` and `app.js` were checked again successfully. |
+| Static frontend verification | Asset paths, DOM bindings, map configuration, status values, route fields, responsive CSS | **PASSED (13/13)** | Previously completed; not fully rerun after the latest changes. |
+| Maven build | `mvn -pl accessable-web -am clean package -DskipTests` on JDK 21 | **PASSED** | Latest build completed successfully. |
+| Selected Maven tests | Selected core and web tests on JDK 21 | **PASSED (22/22)** | Latest run: 0 failures, 0 errors, 0 skipped. |
+| Earlier selected Maven test run | Selected tests on JDK 21 | **PASSED (28/28)** | Historical December 26 result; a different test selection/run. |
+| Full Maven suite on JDK 25 | Full test suite | **FAILED** | Historical result; Mockito/Byte Buddy Java 25 compatibility and database configuration errors. |
+| Live backend health | `GET /actuator/health` | **PASSED** | Returned `{"status":"UP"}`. |
+| System information | `GET /api/system/info` | **PASSED** | Project and pilot-area information returned. |
+| Places API | `GET /api/places` | **PASSED** | Returned 62 places. |
+| Facilities API | `GET /api/places/87/facilities` | **PASSED** | Returned HTTP 200 with an empty collection. |
+| Barriers API | `GET /api/barriers` | **PASSED** | Returned an empty collection. |
+| Guest authentication endpoint | `GET /api/auth/me` | **PASSED** | Returned HTTP 204 for an anonymous user. |
+| Guest preferences security | `GET /api/preferences` | **PASSED** | Returned HTTP 401 for an anonymous user, as expected. |
 
 ---
 
-## 2. Detailed Maven Test Results
+## 2. Latest Maven Test Results — December 28
 
-### A. Executed on JDK 21 (`C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`)
-Command:
-```powershell
-$env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-mvn -pl accessable-core,accessable-web test "-Dtest=ProjectConstantsTest,DijkstraRouterTest,PlaceMapperTest,PlaceServiceTest,AuthControllerTest,PlaceControllerTest,PreferencesControllerTest,SurveyAndBarrierSecurityControllerTest" "-Dsurefire.failIfNoSpecifiedTests=false"
-```
+**Environment:** JDK 21
+**Java home:** `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`
 
-- `accessable-core`:
-  - `ProjectConstantsTest`: **1/1 passed**
-  - `DijkstraRouterTest`: **6/6 passed**
-- `accessable-web` (non-DB unit & MockMvc controller tests):
-  - `AuthControllerTest`: **5/5 passed**
-  - `PlaceControllerTest`: **3/3 passed**
-  - `PreferencesControllerTest`: **4/4 passed**
-  - `SurveyAndBarrierSecurityControllerTest`: **2/2 passed**
-  - `PlaceMapperTest`: **3/3 passed**
-  - `PlaceServiceTest`: **4/4 passed**
-- Total on this run: **28 tests run, 0 failures, 0 errors, 0 skipped**.
-- Spring Boot logs during `AuthControllerTest` confirmed:
-  `WelcomePageHandlerMapping : Adding welcome page: class path resource [static/index.html]`
+Latest selected test run:
 
-### B. Executed on Default System JDK 25 (`mvn test`)
-- `accessable-core`: **7/7 passed**.
-- `accessable-web`: **32 tests run, 0 failures, 25 errors, 0 skipped**:
-  - **14 Mockito `@WebMvcTest` errors:** `Java 25 (69) is not supported by the current version of Byte Buddy which officially supports Java 24 (68)`. Resolved by running with the installed JDK 21 (`pom.xml` targets Java 21).
-  - **11 JPA/MySQL integration test errors:** `Unable to determine Dialect without JDBC metadata` because `.env` is absent and MySQL on `127.0.0.1:3306` is unreachable.
+- Tests run: **22**
+- Failures: **0**
+- Errors: **0**
+- Skipped: **0**
+- Build result: **BUILD SUCCESS**
+
+The anonymous authentication test was updated to expect HTTP 204 when no authenticated principal exists.
+
+The earlier December 26 selected test run reported 28/28 passing. These are separate runs with different test selections; the latest verified result is 22/22.
+
+### Historical full-suite result
+
+The earlier full Maven test run using the system JDK 25 encountered:
+
+- Mockito/Byte Buddy compatibility errors because the installed Byte Buddy version did not officially support Java 25.
+- Database integration errors because the MySQL connection and database environment were unavailable at that time.
+
+A complete JDK 21 full-suite rerun has not yet been verified.
 
 ---
 
-## 3. Frontend Verification Details
+## 3. Live Browser QA — December 28
 
-Executed via `node --check` and verification script after final edits to `accessable-web/src/main/resources/static/`:
-- Verified syntax of `js/config.js`, `js/api.js`, `js/map.js`, `js/app.js` (exit code 0).
-- Verified `index.html` links `/css/styles.css`, `/js/config.js`, `/js/api.js`, `/js/map.js`, `/js/app.js`, and Leaflet `1.9.4` CSS/JS.
-- Verified all 128 `byId(...)` element IDs referenced in `app.js` exist in `index.html`.
-- Verified pilot center (`19.2059442, 72.8745916`) and pilot bounds (`S=19.2, W=72.868, N=19.213, E=72.881`).
-- Verified all 5 `AccessibilityStatus` values (`ACCESSIBLE`, `PARTIAL`, `INACCESSIBLE`, `UNKNOWN`, `UNAVAILABLE`) are defined and `UNKNOWN` is kept separate from `UNAVAILABLE`.
-- Verified zero `localStorage` usage and zero outdated `destination*` route field names.
-- Verified responsive breakpoints (`@media (max-width: 960px)`, `@media (max-width: 560px)`) and `body.high-contrast` / `body.large-text` rules in `css/styles.css`.
+| Browser test | Result | Evidence / Notes |
+|---|---|---|
+| Map loads | **PASS** | Map displayed successfully. |
+| Place markers | **PASS** | Place markers displayed. |
+| OpenStreetMap attribution | **PASS** | Attribution visible. |
+| Place search | **PASS** | Search results updated. |
+| Category filtering | **PASS** | Results updated after filtering. |
+| Place details panel | **PASS** | Selected place details displayed. |
+| Facility empty state | **PASS** | Displayed "No facility observations recorded for this place." |
+| Large Text ON/OFF | **PASS** | Both states visibly changed the interface. |
+| High Contrast ON/OFF | **PASS** | Both states visibly changed the interface. |
+| Keyboard-only navigation | **PASS** | Tab and Shift+Tab navigation worked. |
+| Visible keyboard focus | **PASS** | Focus outline was visible on interactive controls. |
+| Enter/Space activation | **PASS** | Tested keyboard activation worked. |
+| Empty routing graph message | **PASS** | Correctly displayed that no accessible route was available because the routing graph was empty. |
+| Actual route calculation | **NOT TESTED** | No route nodes or edges are currently loaded. |
+
+### Routing limitation
+
+The database currently has no route nodes or route edges.
+
+The frontend correctly reports that no accessible route is available. This is the expected empty-graph state, not proof that actual pedestrian route calculation works.
 
 ---
 
-## 4. Known Blockers & Remaining Work
+## 4. Facilities Integration
 
-1. **MySQL 8 Setup Needed for Integration & Browser Testing:**
-   - MySQL is not currently reachable on `localhost:3306` and `.env` is not present.
-   - **Remaining work:** Start MySQL 8, run `database/schema.sql`, create `.env` from `.env.example`, run `mvn test` on JDK 21, launch `mvn -pl accessable-web spring-boot:run`, and perform manual browser verification across desktop and mobile viewports (map tiles, place markers, route polyline, login/register, preferences, barriers, volunteer survey, admin review).
-2. **External Old Workspace Access:**
-   - Reading from `C:\Users\kumkum mali\Desktop\ACCESSABLE-MUMBAI` was blocked by permission denial, so the frontend was authored directly in `ACCESSABLE-MUMBAI-TEAM` merged with the existing placeholder `index.html`. If any custom styling or copy from that older folder is desired later, the owner can compare manually.
-3. **Default Java Version on Machine:**
-   - System `PATH` currently defaults to JDK 25 while `pom.xml` targets Java 21. Developers should set `JAVA_HOME` to JDK 21 when running Maven tests locally.
+The frontend now calls:
 
+`GET /api/places/{id}/facilities`
 
-# Frontend Test Report — Member 3
+Implemented behavior:
 
-## Automated tests
+- Displays a loading message while observations are fetched.
+- Displays facility observations when records exist.
+- Displays status, category, description, measurements and observation date when available.
+- Displays an explicit empty state when the API returns an empty collection.
+- Displays an error message if the request fails.
+- Uses text-based DOM rendering for API-provided content.
 
-| Test | Result |
+**Verified:** API response and browser empty state.
+
+**Not yet verified:** Rendering a real facility observation record.
+
+An empty facility response does not mean the place has no facilities. It means no facility observations have been recorded for that place.
+
+---
+
+## 5. Authentication and Security Checks
+
+| Check | Result |
 |---|---|
-| JavaScript syntax checks | [PASS/FAIL] |
-| Maven tests | [PASS/FAIL] |
-| Git diff check | [PASS/FAIL] |
-| Backend health endpoint | [PASS/FAIL] |
-| System info endpoint | [PASS/FAIL] |
-| Places endpoint | [PASS/FAIL] |
-| Barriers endpoint | [PASS/FAIL] |
+| Anonymous `/api/auth/me` request | **PASS — HTTP 204** |
+| Anonymous `/api/preferences` request | **PASS — HTTP 401** |
+| Updated anonymous authentication controller test | **PASS** |
+| Browser console after favicon and authentication fixes | **PASS — user reported no console errors** |
+| Full registration workflow | **NOT TESTED** |
+| Full login/logout workflow | **NOT TESTED** |
+| Authenticated preferences workflow | **NOT TESTED** |
+| Admin review authorization workflow | **NOT TESTED** |
 
-## Browser QA
+The favicon is linked from `/assets/favicon.svg`. The accessibility stylesheet is linked from `/css/day3-accessibility.css`.
 
-| Test | Result |
-|---|---|
-| Page loads | [PASS/FAIL] |
-| Large Text ON/OFF | [PASS/FAIL] |
-| High Contrast ON/OFF | [PASS/FAIL] |
-| Search and category filter | [PASS/FAIL/BLOCKED] |
-| Empty places state | [PASS/FAIL] |
-| Map and attribution | [PASS/FAIL] |
-| Route validation | [PASS/FAIL] |
-| Authentication | [PASS/FAIL/BLOCKED] |
-| Barrier form | [PASS/FAIL] |
-| Volunteer survey | [PASS/FAIL/BLOCKED] |
-| Keyboard navigation | [PASS/FAIL] |
-| Mobile layout | [PASS/FAIL] |
-| 200% zoom | [PASS/FAIL] |
+---
 
-## Limitations
+## 6. Remaining QA Work
 
-- Places and barriers endpoints may return empty arrays.
-- Tests requiring actual place records or specific user roles are marked BLOCKED when those are unavailable.
-- No fabricated accessibility observations or routes were used.
+The following checks have not yet been completed and must not be treated as passing:
 
-## Conclusion
+1. Mobile viewport and responsive layout verification.
+2. Browser zoom at 200%.
+3. Screen-reader testing and live announcement verification.
+4. Actual facility record rendering.
+5. Registration, login and logout workflows.
+6. Preferences workflow for an authenticated user.
+7. Barrier submission workflow.
+8. Volunteer survey submission workflow.
+9. Admin review workflow using an authorized ADMIN account.
+10. Actual pedestrian route calculation with a populated routing graph.
+11. Empty-database behavior.
+12. Full JDK 21 Maven test suite and database-backed integration tests.
 
-Member 3 frontend work has been reviewed against the Day 1 and Day 2 requirements. Only the tests explicitly marked PASS have been verified.
+---
+
+## 7. Data Integrity and Project Constraints
+
+- All 62 imported pilot places currently have `UNKNOWN` accessibility status.
+- No accessibility observations or route data have been fabricated.
+- An empty facilities response is not interpreted as proof that facilities are absent.
+- No accessible route is claimed while the routing graph is empty.
+- OpenStreetMap data establishes geographic information, not verified accessibility.
+- Accessibility claims must remain appropriately unverified until supported by observations and the required review process.
+
+---
+
+## 8. Conclusion
+
+The main Member 3 frontend implementation and several important integration fixes have been completed and verified.
+
+The map, place search, category filtering, place details, facility empty state, accessibility controls and keyboard navigation have passed the browser checks performed on December 28.
+
+The latest selected JDK 21 Maven tests passed 22/22, and the latest Maven packaging build succeeded.
+
+However, the complete end-to-end QA process is not finished. Mobile, screen-reader, authenticated workflows, admin review, actual facility records, populated route calculation and full database-backed integration testing remain outstanding.
+
+Only checks explicitly marked **PASS** above have been verified. Remaining work is explicitly marked **NOT TESTED**.
+
+**Member 3 status:** Core frontend implementation substantially complete; final integration and comprehensive QA still in progress.

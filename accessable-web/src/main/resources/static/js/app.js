@@ -14,6 +14,7 @@
         places: [],
         allPlacesForSelect: [],
         selectedPlace: null,
+        facilityRequestId: 0,
         barriers: [],
         preferences: Object.assign({}, cfg.DEFAULT_PREFERENCES),
         lastRoute: null,
@@ -310,10 +311,123 @@
         setHidden(card, false);
     }
 
+    function renderFacilitiesLoading() {
+        const container = byId('selected-place-facilities');
+        clearChildren(container);
+
+        const message = document.createElement('p');
+        message.className = 'helper-text';
+        message.textContent = 'Loading facility observations...';
+        container.appendChild(message);
+    }
+
+    function renderFacilities(facilities) {
+        const container = byId('selected-place-facilities');
+        clearChildren(container);
+
+        if (!Array.isArray(facilities) || facilities.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'helper-text';
+            empty.textContent = 'No facility observations recorded for this place.';
+            container.appendChild(empty);
+            return;
+        }
+
+        const list = document.createElement('ul');
+        list.className = 'facility-list';
+
+        facilities.forEach(function (facility) {
+            const item = document.createElement('li');
+            item.className = 'facility-item';
+
+            const heading = document.createElement('h5');
+            heading.textContent = facility.facilityName || 'Unnamed facility';
+
+            const status = document.createElement('span');
+            const statusCode = String(facility.status || 'UNKNOWN').toUpperCase();
+            status.className = 'facility-status';
+            status.textContent = statusCode;
+
+            const category = document.createElement('p');
+            category.className = 'helper-text';
+            category.textContent = facility.category || 'Category unspecified';
+
+            item.appendChild(heading);
+            item.appendChild(status);
+            item.appendChild(category);
+
+            if (facility.description) {
+                const description = document.createElement('p');
+                description.textContent = facility.description;
+                item.appendChild(description);
+            }
+
+            if (facility.measuredValue !== null && facility.measuredValue !== undefined) {
+                const measurement = document.createElement('p');
+                measurement.textContent =
+                    'Measured value: ' + facility.measuredValue +
+                    (facility.unit ? ' ' + facility.unit : '');
+                item.appendChild(measurement);
+            }
+
+            if (facility.observedAt) {
+                const observed = document.createElement('p');
+                observed.className = 'helper-text';
+                observed.textContent = 'Observed: ' + facility.observedAt;
+                item.appendChild(observed);
+            }
+
+            list.appendChild(item);
+        });
+
+        container.appendChild(list);
+    }
+
+    async function loadSelectedPlaceFacilities(place) {
+        const requestId = ++state.facilityRequestId;
+
+        renderFacilitiesLoading();
+
+        try {
+            const facilities = await api.getPlaceFacilities(place.id);
+
+            if (
+                requestId !== state.facilityRequestId ||
+                !state.selectedPlace ||
+                String(state.selectedPlace.id) !== String(place.id)
+            ) {
+                return;
+            }
+
+            renderFacilities(facilities);
+        } catch (err) {
+            if (requestId !== state.facilityRequestId) {
+                return;
+            }
+
+            const container = byId('selected-place-facilities');
+            clearChildren(container);
+
+            const message = document.createElement('p');
+            message.className = 'helper-text';
+            message.textContent = 'Facility observations could not be loaded: ' +
+                (err.message || 'Please try again.');
+            container.appendChild(message);
+        }
+    }
+
     function selectPlace(place, focusOnMap) {
         state.selectedPlace = place;
+        state.facilityRequestId++;
+
         renderSelectedPlaceCard();
         renderPlacesList();
+
+        if (place) {
+            loadSelectedPlaceFacilities(place);
+        } else {
+            clearChildren(byId('selected-place-facilities'));
+        }
         if (state.mapInstance) {
             state.mapInstance.renderPlaces(state.places, place ? place.id : null);
             if (focusOnMap && place) {

@@ -130,6 +130,10 @@
             return request('/api/places/' + encodeURIComponent(id));
         },
 
+        getPlaceFacilities: function (id) {
+            return request('/api/places/' + encodeURIComponent(id) + '/facilities');
+        },
+
         // Routes
         calculateRoute: function (routeRequest) {
             return request('/api/routes/calculate', {

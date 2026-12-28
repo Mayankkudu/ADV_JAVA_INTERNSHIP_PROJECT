@@ -1,11 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AccessAble Mumbai — Explore Mumbai Without Barriers</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AccessAble Mumbai helps people explore Thakur Village with accessibility information and navigation.">
+
+    <title>AccessAble Mumbai - Explore Mumbai Without Barriers</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/day3-accessibility.css">
 </head>
 <body>
 <a class="skip-link" href="#main-workspace">Skip to main workspace</a>
@@ -29,7 +37,7 @@
     </div>
 </header>
 
-<div id="main-workspace" class="app-shell">
+<main id="main-workspace" class="app-shell">
     <div id="global-banner" class="global-banner hidden" role="status" aria-live="polite">
         <span id="global-banner-text"></span>
         <button id="global-banner-close" type="button" class="btn btn-sm">Dismiss</button>
@@ -75,6 +83,13 @@
                     </div>
                     <p id="selected-place-meta" class="item-card-meta"></p>
                     <p id="selected-place-notice" class="helper-text"></p>
+
+                    <section class="selected-facilities" aria-labelledby="selected-facilities-heading">
+                        <h4 id="selected-facilities-heading">Facility observations</h4>
+                        <div id="selected-place-facilities" aria-live="polite">
+                            <p class="helper-text">Select a place to view facility observations.</p>
+                        </div>
+                    </section>
                     <div class="btn-row">
                         <button id="selected-as-start-btn" type="button" class="btn btn-sm btn-primary">Set Route Start</button>
                         <button id="selected-as-end-btn" type="button" class="btn btn-sm btn-primary">Set Route Destination</button>
@@ -470,10 +485,11 @@
             </section>
         </aside>
 
-        <main class="map-column" aria-label="Interactive Thakur Village accessibility map">
+        <section class="map-column"
+         aria-labelledby="map-heading">
             <div class="map-card">
                 <div class="map-toolbar">
-                    <h2>Thakur Village Pilot Map</h2>
+                    <h2 id="map-heading">Thakur Village Pilot Map</h2>
                     <div class="map-toolbar-actions">
                         <label class="checkbox-label" style="margin:0;">
                             <input id="toggle-barriers-layer" type="checkbox" checked>
@@ -504,9 +520,9 @@
                     No places, facilities, or accessibility claims are fabricated by the frontend.
                 </div>
             </div>
-        </main>
+        </section>
     </div>
-</div>
+</main>
 
 <footer class="app-footer">
     AccessAble Mumbai &mdash; Community-driven accessibility mapping for Thakur Village, Kandivali East, Mumbai.
