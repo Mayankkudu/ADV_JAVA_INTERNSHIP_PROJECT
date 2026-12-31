@@ -14,10 +14,14 @@
         places: [],
         allPlacesForSelect: [],
         selectedPlace: null,
+        placesRequestId: 0,
+        placesAbortController: null,
+        placesDebounceTimer: null,
         facilityRequestId: 0,
         barriers: [],
         preferences: Object.assign({}, cfg.DEFAULT_PREFERENCES),
         lastRoute: null,
+        isSpeaking: false,
         activeTab: 'places',
         mapInstance: null
     };
@@ -93,6 +97,51 @@
         return cfg.ACCESSIBILITY_STATUSES[key] || cfg.ACCESSIBILITY_STATUSES.UNKNOWN;
     }
 
+    function facilityStatusMeta(status) {
+        const key = String(status || 'UNKNOWN').toUpperCase();
+        return (cfg.FACILITY_STATUSES && cfg.FACILITY_STATUSES[key]) || {
+            code: key,
+            label: key,
+            shortLabel: key,
+            badgeClass: 'status-unknown'
+        };
+    }
+
+    function parseCoordinatePair(rawLat, rawLng, label) {
+        const latStr = String(rawLat == null ? '' : rawLat).trim();
+        const lngStr = String(rawLng == null ? '' : rawLng).trim();
+        if (latStr === '' || lngStr === '') {
+            throw new Error('Please enter or pick both ' + label + ' latitude and longitude.');
+        }
+        const lat = Number(latStr);
+        const lng = Number(lngStr);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+            throw new Error('Please enter numeric ' + label + ' coordinates.');
+        }
+        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            throw new Error(label + ' coordinates must be within latitude -90..90 and longitude -180..180.');
+        }
+        return { latitude: lat, longitude: lng };
+    }
+
+    function formatObservedTimestamp(value) {
+        if (!value) {
+            return '';
+        }
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) {
+            return String(value);
+        }
+        return parsed.toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZoneName: 'short'
+        });
+    }
+
     function reviewBadgeClass(status) {
         const key = String(status || 'PENDING').toUpperCase();
         if (key === 'APPROVED') {
@@ -115,13 +164,16 @@
         const catList = byId('place-category-options');
         if (catList) {
             clearChildren(catList);
-            const seen = new Set(cfg.COMMON_CATEGORIES);
+            const seenByLower = new Map();
+            cfg.COMMON_CATEGORIES.forEach(function (cat) {
+                seenByLower.set(cat.toLowerCase(), cat);
+            });
             state.allPlacesForSelect.forEach(function (p) {
                 if (p.category) {
-                    seen.add(p.category);
+                    seenByLower.set(String(p.category).toLowerCase(), String(p.category));
                 }
             });
-            Array.from(seen).sort().forEach(function (cat) {
+            Array.from(seenByLower.values()).sort().forEach(function (cat) {
                 const opt = document.createElement('option');
                 opt.value = cat;
                 catList.appendChild(opt);
@@ -180,6 +232,7 @@
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
             const isSelected = btn.getAttribute('data-tab') === tabName;
             btn.setAttribute('aria-selected', String(isSelected));
+            btn.setAttribute('tabindex', isSelected ? '0' : '-1');
         });
         document.querySelectorAll('.tab-panel').forEach(function (panel) {
             setHidden(panel, panel.id !== 'panel-' + tabName);
@@ -285,13 +338,18 @@
 
     function renderSelectedPlaceCard() {
         const card = byId('place-selected-card');
+        const announcer = byId('place-selection-announcer');
         const place = state.selectedPlace;
         if (!place) {
             setHidden(card, true);
+            if (announcer) {
+                announcer.textContent = '';
+            }
             return;
         }
         const meta = statusMeta(place.accessibilityStatus);
-        byId('selected-place-name').textContent = place.name || ('Place #' + place.id);
+        const placeTitle = place.name || ('Place #' + place.id);
+        byId('selected-place-name').textContent = placeTitle;
         const statusEl = byId('selected-place-status');
         statusEl.textContent = meta.label;
         statusEl.className = 'status-badge ' + meta.badgeClass;
@@ -308,6 +366,9 @@
             noticeEl.textContent = meta.description;
         }
 
+        if (announcer) {
+            announcer.textContent = 'Selected ' + placeTitle + '. Accessibility status: ' + meta.label + '.';
+        }
         setHidden(card, false);
     }
 
@@ -328,7 +389,7 @@
         if (!Array.isArray(facilities) || facilities.length === 0) {
             const empty = document.createElement('p');
             empty.className = 'helper-text';
-            empty.textContent = 'No facility observations recorded for this place.';
+            empty.textContent = 'No facility observations recorded for this place. This means observations have not been logged yet, not that facilities are absent.';
             container.appendChild(empty);
             return;
         }
@@ -340,20 +401,25 @@
             const item = document.createElement('li');
             item.className = 'facility-item';
 
+            const itemHeader = document.createElement('div');
+            itemHeader.className = 'facility-item-header';
+
             const heading = document.createElement('h5');
+            heading.className = 'facility-item-title';
             heading.textContent = facility.facilityName || 'Unnamed facility';
 
+            const fMeta = facilityStatusMeta(facility.status);
             const status = document.createElement('span');
-            const statusCode = String(facility.status || 'UNKNOWN').toUpperCase();
-            status.className = 'facility-status';
-            status.textContent = statusCode;
+            status.className = 'status-badge facility-status ' + fMeta.badgeClass;
+            status.textContent = fMeta.label;
+
+            itemHeader.appendChild(heading);
+            itemHeader.appendChild(status);
+            item.appendChild(itemHeader);
 
             const category = document.createElement('p');
             category.className = 'helper-text';
-            category.textContent = facility.category || 'Category unspecified';
-
-            item.appendChild(heading);
-            item.appendChild(status);
+            category.textContent = 'Category: ' + (facility.category || 'Unspecified');
             item.appendChild(category);
 
             if (facility.description) {
@@ -362,8 +428,9 @@
                 item.appendChild(description);
             }
 
-            if (facility.measuredValue !== null && facility.measuredValue !== undefined) {
+            if (facility.measuredValue !== null && facility.measuredValue !== undefined && String(facility.measuredValue).trim() !== '') {
                 const measurement = document.createElement('p');
+                measurement.className = 'facility-measurement';
                 measurement.textContent =
                     'Measured value: ' + facility.measuredValue +
                     (facility.unit ? ' ' + facility.unit : '');
@@ -373,7 +440,7 @@
             if (facility.observedAt) {
                 const observed = document.createElement('p');
                 observed.className = 'helper-text';
-                observed.textContent = 'Observed: ' + facility.observedAt;
+                observed.textContent = 'Observed: ' + formatObservedTimestamp(facility.observedAt);
                 item.appendChild(observed);
             }
 
@@ -481,6 +548,7 @@
             inspectBtn.type = 'button';
             inspectBtn.className = 'btn btn-sm';
             inspectBtn.textContent = 'Inspect on Map';
+            inspectBtn.setAttribute('aria-label', 'Inspect ' + (place.name || ('Place #' + place.id)) + ' on map');
             inspectBtn.addEventListener('click', function () {
                 selectPlace(place, true);
             });
@@ -494,15 +562,26 @@
     }
 
     async function loadPlaces(filters) {
+        const requestId = ++state.placesRequestId;
+        if (state.placesAbortController) {
+            state.placesAbortController.abort();
+        }
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        state.placesAbortController = controller;
+
         const feedback = byId('places-feedback');
         hideFeedback(feedback);
         const countLabel = byId('places-count-label');
         countLabel.textContent = 'Loading places...';
 
         try {
-            const places = await api.getPlaces(filters || {});
+            const places = await api.getPlaces(filters || {}, controller ? { signal: controller.signal } : undefined);
+            if (requestId !== state.placesRequestId) {
+                return;
+            }
             state.places = Array.isArray(places) ? places : [];
-            if (!filters || (!filters.query && !filters.category)) {
+            const hasFilter = filters && ((filters.query && String(filters.query).trim() !== '') || (filters.category && String(filters.category).trim() !== ''));
+            if (!hasFilter) {
                 state.allPlacesForSelect = state.places.slice();
                 populatePlaceSelects();
                 populateDatalists();
@@ -516,6 +595,12 @@
                 state.mapInstance.renderPlaces(state.places, state.selectedPlace ? state.selectedPlace.id : null);
             }
         } catch (err) {
+            if (err && err.name === 'AbortError') {
+                return;
+            }
+            if (requestId !== state.placesRequestId) {
+                return;
+            }
             const info = formatError(err, 'Could not load places.');
             state.places = [];
             renderPlacesList();
@@ -542,16 +627,17 @@
             }
             out[prefix + 'PlaceId'] = Number(val);
         } else if (mode === 'coords') {
-            const lat = Number(byId('route-' + which + '-lat').value);
-            const lng = Number(byId('route-' + which + '-lng').value);
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                throw new Error('Please enter or pick valid ' + which + ' coordinates.');
-            }
-            out[prefix + 'Latitude'] = lat;
-            out[prefix + 'Longitude'] = lng;
+            const coords = parseCoordinatePair(
+                byId('route-' + which + '-lat').value,
+                byId('route-' + which + '-lng').value,
+                which
+            );
+            out[prefix + 'Latitude'] = coords.latitude;
+            out[prefix + 'Longitude'] = coords.longitude;
         } else {
-            const nodeId = Number(byId('route-' + which + '-node').value);
-            if (!Number.isInteger(nodeId) || nodeId <= 0) {
+            const rawNode = byId('route-' + which + '-node').value.trim();
+            const nodeId = Number(rawNode);
+            if (rawNode === '' || !Number.isInteger(nodeId) || nodeId <= 0) {
                 throw new Error('Please enter a valid positive ' + which + ' node ID.');
             }
             out[prefix + 'NodeId'] = nodeId;
@@ -559,9 +645,42 @@
         return out;
     }
 
+    function updateSpeechButtons() {
+        const speakBtn = byId('route-speak-btn');
+        const stopBtn = byId('route-stop-speak-btn');
+        if (!speakBtn || !stopBtn) {
+            return;
+        }
+        const hasSpeech = 'speechSynthesis' in global;
+        const hasDirections = Boolean(
+            state.lastRoute &&
+            Array.isArray(state.lastRoute.directions) &&
+            state.lastRoute.directions.length > 0
+        );
+        setHidden(speakBtn, !hasSpeech || !hasDirections);
+        setHidden(stopBtn, !hasSpeech || !hasDirections);
+        setHidden(byId('route-speech-unavailable-note'), hasSpeech || !hasDirections);
+        speakBtn.textContent = state.isSpeaking ? 'Restart Reading' : 'Read Directions';
+        stopBtn.disabled = !state.isSpeaking;
+    }
+
+    function stopSpeakingDirections(announceStop) {
+        if ('speechSynthesis' in global) {
+            global.speechSynthesis.cancel();
+        }
+        const wasSpeaking = state.isSpeaking;
+        state.isSpeaking = false;
+        updateSpeechButtons();
+        const statusEl = byId('route-speech-status');
+        if (statusEl && announceStop && wasSpeaking) {
+            statusEl.textContent = 'Stopped reading route directions.';
+        }
+    }
+
     function renderRouteResult(result) {
         const card = byId('route-result-card');
         if (!result) {
+            stopSpeakingDirections(false);
             setHidden(card, true);
             return;
         }
@@ -603,10 +722,10 @@
                 dirList.appendChild(li);
             });
             setHidden(byId('route-directions-container'), false);
-            setHidden(byId('route-speak-btn'), !('speechSynthesis' in global));
         } else {
             setHidden(byId('route-directions-container'), true);
         }
+        updateSpeechButtons();
 
         setHidden(card, false);
     }
@@ -615,6 +734,7 @@
         event.preventDefault();
         const feedback = byId('route-feedback');
         hideFeedback(feedback);
+        stopSpeakingDirections(false);
 
         let payload;
         try {
@@ -623,13 +743,29 @@
             const minWidthRaw = byId('route-min-width').value.trim();
             const maxSlopeRaw = byId('route-max-slope').value.trim();
 
+            let minWidthCm = null;
+            if (minWidthRaw !== '') {
+                minWidthCm = Number(minWidthRaw);
+                if (!Number.isFinite(minWidthCm) || minWidthCm < 0) {
+                    throw new Error('Minimum width must be a non-negative number.');
+                }
+            }
+
+            let maxSlopePercent = null;
+            if (maxSlopeRaw !== '') {
+                maxSlopePercent = Number(maxSlopeRaw);
+                if (!Number.isFinite(maxSlopePercent) || maxSlopePercent < 0 || maxSlopePercent > 100) {
+                    throw new Error('Maximum slope must be between 0 and 100%.');
+                }
+            }
+
             payload = Object.assign({}, start, end, {
                 stepFree: byId('route-step-free').checked,
                 avoidUnknown: byId('route-avoid-unknown').checked,
                 tactileGuidance: byId('route-tactile').checked,
                 audibleGuidance: byId('route-audible').checked,
-                minWidthCm: minWidthRaw === '' ? null : Number(minWidthRaw),
-                maxSlopePercent: maxSlopeRaw === '' ? null : Number(maxSlopeRaw)
+                minWidthCm: minWidthCm,
+                maxSlopePercent: maxSlopePercent
             });
         } catch (validationErr) {
             showFeedback(feedback, 'warning', validationErr.message);
@@ -658,14 +794,37 @@
 
     function speakDirections() {
         if (!('speechSynthesis' in global) || !state.lastRoute || !Array.isArray(state.lastRoute.directions)) {
+            updateSpeechButtons();
+            return;
+        }
+        const text = state.lastRoute.directions.join('. ');
+        if (!text) {
             return;
         }
         global.speechSynthesis.cancel();
-        const text = state.lastRoute.directions.join('. ');
-        if (text) {
-            const utterance = new global.SpeechSynthesisUtterance(text);
-            global.speechSynthesis.speak(utterance);
-        }
+        const statusEl = byId('route-speech-status');
+        const utterance = new global.SpeechSynthesisUtterance(text);
+        utterance.onstart = function () {
+            state.isSpeaking = true;
+            updateSpeechButtons();
+            if (statusEl) {
+                statusEl.textContent = 'Reading route directions aloud.';
+            }
+        };
+        utterance.onend = function () {
+            state.isSpeaking = false;
+            updateSpeechButtons();
+        };
+        utterance.onerror = function () {
+            state.isSpeaking = false;
+            updateSpeechButtons();
+            if (statusEl) {
+                statusEl.textContent = 'Voice playback stopped or could not complete.';
+            }
+        };
+        state.isSpeaking = true;
+        updateSpeechButtons();
+        global.speechSynthesis.speak(utterance);
     }
 
     // --- Barriers ---
@@ -734,24 +893,41 @@
         hideFeedback(feedback);
 
         const targetType = byId('barrier-target-type').value;
-        const targetId = Number(byId('barrier-target-id').value);
-        const lat = Number(byId('barrier-lat-input').value);
-        const lng = Number(byId('barrier-lng-input').value);
+        const targetIdRaw = byId('barrier-target-id').value.trim();
+        const targetId = Number(targetIdRaw);
+        const barrierType = byId('barrier-type-input').value.trim();
+        const description = byId('barrier-description-input').value.trim();
 
-        if (!Number.isInteger(targetId) || targetId <= 0) {
+        if (!barrierType) {
+            showFeedback(feedback, 'warning', 'Please enter a barrier type.');
+            return;
+        }
+        if (!description) {
+            showFeedback(feedback, 'warning', 'Please enter a barrier description.');
+            return;
+        }
+        if (targetIdRaw === '' || !Number.isInteger(targetId) || targetId <= 0) {
             showFeedback(feedback, 'warning', 'Please provide a positive target ID.');
             return;
         }
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-            showFeedback(feedback, 'warning', 'Please provide valid latitude and longitude coordinates.');
+
+        let coords;
+        try {
+            coords = parseCoordinatePair(
+                byId('barrier-lat-input').value,
+                byId('barrier-lng-input').value,
+                'barrier'
+            );
+        } catch (coordErr) {
+            showFeedback(feedback, 'warning', coordErr.message);
             return;
         }
 
         const payload = {
-            barrierType: byId('barrier-type-input').value.trim(),
-            description: byId('barrier-description-input').value.trim(),
-            latitude: lat,
-            longitude: lng,
+            barrierType: barrierType,
+            description: description,
+            latitude: coords.latitude,
+            longitude: coords.longitude,
             placeId: targetType === 'placeId' ? targetId : null,
             edgeId: targetType === 'edgeId' ? targetId : null,
             nodeId: targetType === 'nodeId' ? targetId : null
@@ -1069,13 +1245,14 @@
     }
 
     // --- Admin Review ---
-    function createAdminReviewControls(onDecision) {
+    function createAdminReviewControls(itemLabel, onDecision) {
         const wrapper = document.createElement('div');
         wrapper.style.marginTop = '0.5rem';
 
         const notesInput = document.createElement('input');
         notesInput.type = 'text';
         notesInput.placeholder = 'Optional review notes';
+        notesInput.setAttribute('aria-label', 'Optional review notes for ' + itemLabel);
         notesInput.maxLength = 1000;
         notesInput.style.marginBottom = '0.4rem';
 
@@ -1086,6 +1263,7 @@
         approveBtn.type = 'button';
         approveBtn.className = 'btn btn-sm btn-primary';
         approveBtn.textContent = 'Approve';
+        approveBtn.setAttribute('aria-label', 'Approve ' + itemLabel);
         approveBtn.addEventListener('click', function () {
             onDecision('APPROVED', notesInput.value.trim());
         });
@@ -1094,6 +1272,7 @@
         rejectBtn.type = 'button';
         rejectBtn.className = 'btn btn-sm btn-danger';
         rejectBtn.textContent = 'Reject';
+        rejectBtn.setAttribute('aria-label', 'Reject ' + itemLabel);
         rejectBtn.addEventListener('click', function () {
             onDecision('REJECTED', notesInput.value.trim());
         });
@@ -1139,7 +1318,7 @@
 
                     li.appendChild(title);
                     li.appendChild(meta);
-                    li.appendChild(createAdminReviewControls(async function (decision, notes) {
+                    li.appendChild(createAdminReviewControls('Survey #' + survey.surveyId, async function (decision, notes) {
                         try {
                             await api.adminReviewSurvey(survey.surveyId, { decision: decision, notes: notes || null });
                             showFeedback(feedback, 'success', 'Survey #' + survey.surveyId + ' marked ' + decision + '.');
@@ -1171,7 +1350,7 @@
 
                     li.appendChild(title);
                     li.appendChild(meta);
-                    li.appendChild(createAdminReviewControls(async function (decision, notes) {
+                    li.appendChild(createAdminReviewControls('Barrier #' + barrier.barrierId, async function (decision, notes) {
                         try {
                             await api.adminReviewBarrier(barrier.barrierId, { decision: decision, notes: notes || null });
                             showFeedback(feedback, 'success', 'Barrier #' + barrier.barrierId + ' marked ' + decision + '.');
@@ -1222,15 +1401,60 @@
             applyDisplayPreferences();
         });
 
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+        tabButtons.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 switchTab(btn.getAttribute('data-tab'));
             });
+            btn.addEventListener('keydown', function (event) {
+                const visibleTabs = tabButtons.filter(function (b) {
+                    return !b.classList.contains('hidden');
+                });
+                const idx = visibleTabs.indexOf(btn);
+                if (idx === -1) {
+                    return;
+                }
+                let nextIdx = -1;
+                if (event.key === 'ArrowRight') {
+                    nextIdx = (idx + 1) % visibleTabs.length;
+                } else if (event.key === 'ArrowLeft') {
+                    nextIdx = (idx - 1 + visibleTabs.length) % visibleTabs.length;
+                } else if (event.key === 'Home') {
+                    nextIdx = 0;
+                } else if (event.key === 'End') {
+                    nextIdx = visibleTabs.length - 1;
+                }
+                if (nextIdx >= 0) {
+                    event.preventDefault();
+                    const nextBtn = visibleTabs[nextIdx];
+                    switchTab(nextBtn.getAttribute('data-tab'));
+                    nextBtn.focus();
+                }
+            });
         });
 
+        function schedulePlacesSearch() {
+            if (state.placesDebounceTimer) {
+                clearTimeout(state.placesDebounceTimer);
+            }
+            state.placesDebounceTimer = setTimeout(function () {
+                state.placesDebounceTimer = null;
+                loadPlaces({
+                    query: byId('place-query-input').value,
+                    category: byId('place-category-input').value
+                });
+            }, 300);
+        }
+
         // Places
+        byId('place-query-input').addEventListener('input', schedulePlacesSearch);
+        byId('place-category-input').addEventListener('input', schedulePlacesSearch);
         byId('place-search-form').addEventListener('submit', function (event) {
             event.preventDefault();
+            if (state.placesDebounceTimer) {
+                clearTimeout(state.placesDebounceTimer);
+                state.placesDebounceTimer = null;
+            }
             loadPlaces({
                 query: byId('place-query-input').value,
                 category: byId('place-category-input').value
@@ -1238,6 +1462,10 @@
         });
 
         byId('place-reset-btn').addEventListener('click', function () {
+            if (state.placesDebounceTimer) {
+                clearTimeout(state.placesDebounceTimer);
+                state.placesDebounceTimer = null;
+            }
             byId('place-query-input').value = '';
             byId('place-category-input').value = '';
             state.selectedPlace = null;
@@ -1315,6 +1543,9 @@
             }
         });
         byId('route-speak-btn').addEventListener('click', speakDirections);
+        byId('route-stop-speak-btn').addEventListener('click', function () {
+            stopSpeakingDirections(true);
+        });
 
         // Barriers
         byId('pick-barrier-map-btn').addEventListener('click', function () {
@@ -1361,6 +1592,13 @@
         byId('pick-mode-cancel-btn').addEventListener('click', function () {
             setHidden(byId('pick-mode-bar'), true);
             if (state.mapInstance) {
+                state.mapInstance.clearPickMode();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && state.mapInstance && state.mapInstance.pickCallback) {
+                setHidden(byId('pick-mode-bar'), true);
                 state.mapInstance.clearPickMode();
             }
         });

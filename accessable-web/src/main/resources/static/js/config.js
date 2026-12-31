@@ -98,6 +98,44 @@
         }
     });
 
+    const FACILITY_STATUSES = Object.freeze({
+        YES: {
+            code: 'YES',
+            label: 'YES — Available',
+            shortLabel: 'YES',
+            badgeClass: 'status-accessible',
+            description: 'Facility observed as present and available.'
+        },
+        NO: {
+            code: 'NO',
+            label: 'NO — Not Available',
+            shortLabel: 'NO',
+            badgeClass: 'status-inaccessible',
+            description: 'Facility observed as absent or not provided.'
+        },
+        UNKNOWN: {
+            code: 'UNKNOWN',
+            label: 'UNKNOWN — Unverified',
+            shortLabel: 'UNKNOWN',
+            badgeClass: 'status-unknown',
+            description: 'Facility status has not been verified yet.'
+        },
+        PARTIAL: {
+            code: 'PARTIAL',
+            label: 'PARTIAL — Partially Available',
+            shortLabel: 'PARTIAL',
+            badgeClass: 'status-partial',
+            description: 'Facility is present with limitations; inspect details.'
+        },
+        UNAVAILABLE: {
+            code: 'UNAVAILABLE',
+            label: 'UNAVAILABLE — Out of Service',
+            shortLabel: 'UNAVAILABLE',
+            badgeClass: 'status-unavailable',
+            description: 'Facility exists or was recorded as currently unavailable.'
+        }
+    });
+
     const DEFAULT_PREFERENCES = Object.freeze({
         stepFree: true,
         avoidUnknown: false,
@@ -113,21 +151,22 @@
     });
 
     const COMMON_CATEGORIES = Object.freeze([
-        'hospital',
-        'clinic',
-        'pharmacy',
-        'school',
-        'college',
-        'park',
-        'restaurant',
-        'cafe',
-        'bank',
-        'atm',
-        'bus_stop',
-        'railway_station',
-        'place_of_worship',
-        'supermarket',
-        'public_building'
+        'HOSPITAL',
+        'CLINIC',
+        'PHARMACY',
+        'SCHOOL',
+        'COLLEGE',
+        'PARK',
+        'PLAYGROUND',
+        'RESTAURANT',
+        'CAFE',
+        'BANK',
+        'ATM',
+        'BUS_STATION',
+        'RAILWAY_STATION',
+        'PLACE_OF_WORSHIP',
+        'SUPERMARKET',
+        'PUBLIC_BUILDING'
     ]);
 
     const COMMON_BARRIER_TYPES = Object.freeze([
@@ -152,6 +191,7 @@
         PILOT_BOUNDS: PILOT_BOUNDS,
         ACCESSIBILITY_STATUSES: ACCESSIBILITY_STATUSES,
         ROUTE_VERIFICATION_STATUSES: ROUTE_VERIFICATION_STATUSES,
+        FACILITY_STATUSES: FACILITY_STATUSES,
         DEFAULT_PREFERENCES: DEFAULT_PREFERENCES,
         COMMON_CATEGORIES: COMMON_CATEGORIES,
         COMMON_BARRIER_TYPES: COMMON_BARRIER_TYPES,

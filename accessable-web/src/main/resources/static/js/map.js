@@ -6,6 +6,23 @@
 (function (global) {
     'use strict';
 
+    function parseValidCoordValue(value) {
+        if (value === null || value === undefined || typeof value === 'boolean') {
+            return null;
+        }
+        if (typeof value === 'string' && value.trim() === '') {
+            return null;
+        }
+        const num = Number(value);
+        return Number.isFinite(num) ? num : null;
+    }
+
+    function isValidCoordinate(latitude, longitude) {
+        const lat = parseValidCoordValue(latitude);
+        const lng = parseValidCoordValue(longitude);
+        return lat !== null && lng !== null && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    }
+
     function createPopupElement(titleText, lines, actionLabel, onAction) {
         const container = document.createElement('div');
         container.className = 'map-popup';
@@ -160,10 +177,12 @@
             return;
         }
         this.pickLayer.clearLayers();
-        if (latitude == null || longitude == null) {
+        if (!isValidCoordinate(latitude, longitude)) {
             return;
         }
-        const marker = global.L.circleMarker([latitude, longitude], {
+        const lat = Number(latitude);
+        const lng = Number(longitude);
+        const marker = global.L.circleMarker([lat, lng], {
             radius: 7,
             color: '#1d4ed8',
             weight: 2,
@@ -189,14 +208,16 @@
         const self = this;
 
         places.forEach(function (place) {
-            if (typeof place.latitude !== 'number' || typeof place.longitude !== 'number') {
+            if (!place || !isValidCoordinate(place.latitude, place.longitude)) {
                 return;
             }
+            const lat = Number(place.latitude);
+            const lng = Number(place.longitude);
             const statusKey = String(place.accessibilityStatus || 'UNKNOWN').toUpperCase();
             const statusMeta = cfg.ACCESSIBILITY_STATUSES[statusKey] || cfg.ACCESSIBILITY_STATUSES.UNKNOWN;
             const isSelected = selectedPlaceId != null && Number(selectedPlaceId) === Number(place.id);
 
-            const marker = global.L.circleMarker([place.latitude, place.longitude], {
+            const marker = global.L.circleMarker([lat, lng], {
                 radius: isSelected ? 11 : 8,
                 color: isSelected ? '#0f172a' : statusMeta.color,
                 weight: isSelected ? 3 : 2,
@@ -209,7 +230,7 @@
                 [
                     'Category: ' + (place.category || 'Unspecified'),
                     'Status: ' + statusMeta.label,
-                    'Coordinates: ' + place.latitude.toFixed(6) + ', ' + place.longitude.toFixed(6)
+                    'Coordinates: ' + lat.toFixed(6) + ', ' + lng.toFixed(6)
                 ],
                 'View Details',
                 function () {
@@ -233,10 +254,10 @@
     };
 
     AccessMap.prototype.focusPlace = function (place) {
-        if (!this.map || !place) {
+        if (!this.map || !place || !isValidCoordinate(place.latitude, place.longitude)) {
             return;
         }
-        this.map.setView([place.latitude, place.longitude], Math.max(this.map.getZoom(), 17), {
+        this.map.setView([Number(place.latitude), Number(place.longitude)], Math.max(this.map.getZoom(), 17), {
             animate: true
         });
         const marker = this.placeMarkersById.get(Number(place.id));
@@ -255,11 +276,11 @@
         }
 
         barriers.forEach(function (barrier) {
-            const lat = Number(barrier.latitude);
-            const lng = Number(barrier.longitude);
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+            if (!barrier || !isValidCoordinate(barrier.latitude, barrier.longitude)) {
                 return;
             }
+            const lat = Number(barrier.latitude);
+            const lng = Number(barrier.longitude);
             const marker = global.L.circleMarker([lat, lng], {
                 radius: 7,
                 color: '#7f1d1d',
@@ -289,16 +310,16 @@
         }
         this.routeLayer.clearLayers();
 
-        if (!routeResult || !routeResult.routeFound || !Array.isArray(routeResult.coordinates) || routeResult.coordinates.length === 0) {
+        if (!routeResult || routeResult.routeFound !== true || !Array.isArray(routeResult.coordinates) || routeResult.coordinates.length === 0) {
             return;
         }
 
         const latLngs = routeResult.coordinates
             .filter(function (c) {
-                return c && typeof c.latitude === 'number' && typeof c.longitude === 'number';
+                return c && isValidCoordinate(c.latitude, c.longitude);
             })
             .map(function (c) {
-                return [c.latitude, c.longitude];
+                return [Number(c.latitude), Number(c.longitude)];
             });
 
         if (latLngs.length === 0) {

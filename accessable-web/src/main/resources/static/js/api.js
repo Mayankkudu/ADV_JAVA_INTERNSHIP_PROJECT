@@ -50,9 +50,13 @@
                 method: opts.method || 'GET',
                 headers: headers,
                 body: body,
-                credentials: 'same-origin'
+                credentials: 'same-origin',
+                signal: opts.signal
             });
         } catch (networkErr) {
+            if (networkErr && networkErr.name === 'AbortError') {
+                throw networkErr;
+            }
             throw new ApiError(
                 'Cannot reach the AccessAble Mumbai server. Please check that the Spring Boot backend is running.',
                 0,
@@ -121,9 +125,9 @@
         },
 
         // Places
-        getPlaces: function (filters) {
+        getPlaces: function (filters, requestOptions) {
             const qs = buildQueryString(filters);
-            return request('/api/places' + qs);
+            return request('/api/places' + qs, requestOptions);
         },
 
         getPlaceById: function (id) {

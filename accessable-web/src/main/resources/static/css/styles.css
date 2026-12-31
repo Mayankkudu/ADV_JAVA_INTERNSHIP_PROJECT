@@ -100,6 +100,18 @@ body {
     display: none !important;
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 .app-header {
     background: var(--brand-primary);
     color: #ffffff;
@@ -542,6 +554,81 @@ body.high-contrast .status-badge {
     padding: 0.75rem;
     background: var(--bg-muted);
     margin-top: 0.75rem;
+}
+
+fieldset.card-box {
+    margin-inline: 0;
+}
+
+fieldset.card-box legend {
+    padding: 0 0.25rem;
+    font-size: 0.92rem;
+}
+
+.selected-facilities {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.selected-facilities h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.92rem;
+}
+
+.facility-list {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.facility-item {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.7rem;
+    background: var(--bg-surface);
+}
+
+.facility-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.facility-item-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.facility-status {
+    flex-shrink: 0;
+}
+
+.facility-item p {
+    margin: 0.25rem 0 0;
+    font-size: 0.83rem;
+}
+
+.facility-measurement {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+body.high-contrast .leaflet-popup-content-wrapper,
+body.high-contrast .leaflet-popup-tip {
+    background: #0a0a0a;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+}
+
+body.high-contrast .leaflet-container a.leaflet-popup-close-button {
+    color: #ffffff;
 }
 
 .item-list {

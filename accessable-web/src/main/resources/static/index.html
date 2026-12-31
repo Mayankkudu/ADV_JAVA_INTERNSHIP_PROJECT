@@ -46,13 +46,13 @@
     <div class="workspace-grid">
         <aside class="sidebar-panel" aria-label="Accessibility controls and workflows">
             <nav class="tab-nav" role="tablist" aria-label="Application sections">
-                <button class="tab-btn" role="tab" id="tab-btn-places" aria-controls="panel-places" aria-selected="true" data-tab="places">Places</button>
-                <button class="tab-btn" role="tab" id="tab-btn-route" aria-controls="panel-route" aria-selected="false" data-tab="route">Route</button>
-                <button class="tab-btn" role="tab" id="tab-btn-barriers" aria-controls="panel-barriers" aria-selected="false" data-tab="barriers">Barriers</button>
-                <button class="tab-btn" role="tab" id="tab-btn-preferences" aria-controls="panel-preferences" aria-selected="false" data-tab="preferences">Preferences</button>
-                <button class="tab-btn" role="tab" id="tab-btn-account" aria-controls="panel-account" aria-selected="false" data-tab="account">Account</button>
-                <button class="tab-btn hidden" role="tab" id="tab-btn-surveys" aria-controls="panel-surveys" aria-selected="false" data-tab="surveys">Surveys</button>
-                <button class="tab-btn hidden" role="tab" id="tab-btn-admin" aria-controls="panel-admin" aria-selected="false" data-tab="admin">Admin</button>
+                <button class="tab-btn" role="tab" id="tab-btn-places" aria-controls="panel-places" aria-selected="true" tabindex="0" data-tab="places">Places</button>
+                <button class="tab-btn" role="tab" id="tab-btn-route" aria-controls="panel-route" aria-selected="false" tabindex="-1" data-tab="route">Route</button>
+                <button class="tab-btn" role="tab" id="tab-btn-barriers" aria-controls="panel-barriers" aria-selected="false" tabindex="-1" data-tab="barriers">Barriers</button>
+                <button class="tab-btn" role="tab" id="tab-btn-preferences" aria-controls="panel-preferences" aria-selected="false" tabindex="-1" data-tab="preferences">Preferences</button>
+                <button class="tab-btn" role="tab" id="tab-btn-account" aria-controls="panel-account" aria-selected="false" tabindex="-1" data-tab="account">Account</button>
+                <button class="tab-btn hidden" role="tab" id="tab-btn-surveys" aria-controls="panel-surveys" aria-selected="false" tabindex="-1" data-tab="surveys">Surveys</button>
+                <button class="tab-btn hidden" role="tab" id="tab-btn-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-tab="admin">Admin</button>
             </nav>
 
             <!-- 1. PLACES PANEL -->
@@ -76,7 +76,8 @@
                     </div>
                 </form>
 
-                <div id="place-selected-card" class="card-box hidden" aria-live="polite">
+                <span id="place-selection-announcer" class="sr-only" aria-live="polite"></span>
+                <div id="place-selected-card" class="card-box hidden">
                     <div class="item-card-header">
                         <h3 id="selected-place-name" class="item-card-title"></h3>
                         <span id="selected-place-status" class="status-badge"></span>
@@ -99,7 +100,7 @@
                 </div>
 
                 <div id="places-feedback" class="feedback-box hidden" role="alert"></div>
-                <div id="places-count-label" class="helper-text"></div>
+                <div id="places-count-label" class="helper-text" aria-live="polite"></div>
                 <ul id="places-list" class="item-list" aria-live="polite"></ul>
             </section>
 
@@ -175,8 +176,8 @@
                         </div>
                     </fieldset>
 
-                    <div class="card-box">
-                        <strong>Accessibility Constraints</strong>
+                    <fieldset class="card-box">
+                        <legend><strong>Accessibility Constraints</strong></legend>
                         <label class="checkbox-label">
                             <input id="route-step-free" type="checkbox" checked>
                             Step-free path required
@@ -203,7 +204,7 @@
                                 <input id="route-max-slope" type="number" min="0" max="100" step="0.5" placeholder="Optional, e.g. 5">
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
                     <div class="btn-row">
                         <button type="submit" class="btn btn-primary">Calculate Route</button>
@@ -225,8 +226,13 @@
                     <div id="route-directions-container" class="hidden">
                         <div class="item-card-header">
                             <h3 class="sub-heading">Step-by-Step Directions</h3>
-                            <button id="route-speak-btn" type="button" class="btn btn-sm hidden">Read Directions</button>
+                            <div class="btn-row" style="margin-top:0;">
+                                <button id="route-speak-btn" type="button" class="btn btn-sm hidden">Read Directions</button>
+                                <button id="route-stop-speak-btn" type="button" class="btn btn-sm hidden" disabled>Stop Reading</button>
+                            </div>
                         </div>
+                        <p id="route-speech-unavailable-note" class="helper-text hidden">Voice playback is unavailable in this browser; text directions remain available below.</p>
+                        <span id="route-speech-status" class="sr-only" aria-live="polite"></span>
                         <ol id="route-directions-list" class="directions-list"></ol>
                     </div>
                 </div>
@@ -296,8 +302,8 @@
                 <p id="prefs-mode-notice" class="helper-text">Sign in to load and save your preferences to your account. As a guest, display toggles apply to this browser session.</p>
 
                 <form id="preferences-form">
-                    <div class="card-box">
-                        <strong>Routing Constraints</strong>
+                    <fieldset class="card-box">
+                        <legend><strong>Routing Constraints</strong></legend>
                         <label class="checkbox-label"><input id="pref-step-free" type="checkbox" checked> Step-free routes only</label>
                         <label class="checkbox-label"><input id="pref-avoid-unknown" type="checkbox"> Avoid segments with UNKNOWN accessibility</label>
                         <div class="form-row">
@@ -310,10 +316,10 @@
                                 <input id="pref-max-slope" type="number" min="0" max="100" step="0.5" placeholder="Optional">
                             </div>
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <div class="card-box">
-                        <strong>Guidance &amp; Display Assistance</strong>
+                    <fieldset class="card-box">
+                        <legend><strong>Guidance &amp; Display Assistance</strong></legend>
                         <label class="checkbox-label"><input id="pref-voice" type="checkbox"> Voice assistance (read route directions aloud)</label>
                         <label class="checkbox-label"><input id="pref-tactile" type="checkbox"> Tactile guidance cues</label>
                         <label class="checkbox-label"><input id="pref-audible" type="checkbox"> Audible crossing signal cues</label>
@@ -321,7 +327,7 @@
                         <label class="checkbox-label"><input id="pref-large-text" type="checkbox"> Large text interface</label>
                         <label class="checkbox-label"><input id="pref-visual" type="checkbox"> Visual guidance cues</label>
                         <label class="checkbox-label"><input id="pref-vibration" type="checkbox"> Vibration guidance preference</label>
-                    </div>
+                    </fieldset>
 
                     <div class="btn-row">
                         <button id="prefs-save-btn" type="submit" class="btn btn-primary">Save Preferences</button>

@@ -160,14 +160,15 @@ button {
 }
 
 /* Large text mode */
-.large-text {
-    font-size: 1.15rem;
+html.large-text {
+    --font-base: 19px;
+    font-size: var(--font-base);
 }
 
-.large-text input,
-.large-text select,
-.large-text textarea,
-.large-text button {
+html.large-text input,
+html.large-text select,
+html.large-text textarea,
+html.large-text button {
     font-size: inherit;
 }
 

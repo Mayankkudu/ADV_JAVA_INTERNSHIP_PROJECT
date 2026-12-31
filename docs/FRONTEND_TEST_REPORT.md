@@ -1,166 +1,102 @@
 # AccessAble Mumbai — Frontend & Integration Test Report (Member 3)
 
-**Date:** 2026-12-28
-**Branch:** `feature/frontend-map`
+**Date:** 2026-12-31 (incorporating historical Dec 28 baseline)
+**Branch:** `feature/frontend-map` (`36db824` + Member 3 frontend audit fixes)
 **Repository:** `ACCESSABLE-MUMBAI-TEAM`
 
 ---
 
-## 1. Summary of Executed Checks
+## 1. Environment & Database Truth Check (2026-12-31)
 
-| Category | Scope | Result | Notes |
+- **JDK:** OpenJDK 21.0.12.1+1 (`C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`)
+- **MySQL:** `8.0.46` on `127.0.0.1:3306`
+- **Browser Engine Tested:** Microsoft Edge Headless (`msedge.exe` via CDP, `1280x900` desktop, `375x812` mobile, `640x480` 200%-zoom reflow)
+- **Live MySQL Table Counts Observed (Read-Only):**
+  - `places`: `62` (`UNKNOWN = 62`; `healthcare=clinic = 1`, `CLINIC = 0`)
+  - `facilities`: `0` (`database/facilities_seed.sql` not yet imported)
+  - `place_facilities`: `0`
+  - `route_nodes`: `0`, `route_edges`: `0` (`osm_pilot_route_graph_import.sql` not yet imported)
+  - `barriers`: `0` before QA run (`1` `PENDING` barrier created during QA; `0` `APPROVED`)
+  - `survey_submissions`: `0`
+  - `users`: `USER = 1` before QA (`+1` `USER` registered during QA), `VOLUNTEER = 0`, `ADMIN = 0`
+
+---
+
+## 2. Seven-Item Audit Fixes Verified
+
+| # | Audit Issue | Fix Applied | Verification Result |
 |---|---|---|---|
-| JavaScript syntax | `config.js`, `api.js`, `map.js`, `app.js` | **PASSED (4/4)** | Earlier syntax verification passed. After the facilities changes, `api.js` and `app.js` were checked again successfully. |
-| Static frontend verification | Asset paths, DOM bindings, map configuration, status values, route fields, responsive CSS | **PASSED (13/13)** | Previously completed; not fully rerun after the latest changes. |
-| Maven build | `mvn -pl accessable-web -am clean package -DskipTests` on JDK 21 | **PASSED** | Latest build completed successfully. |
-| Selected Maven tests | Selected core and web tests on JDK 21 | **PASSED (22/22)** | Latest run: 0 failures, 0 errors, 0 skipped. |
-| Earlier selected Maven test run | Selected tests on JDK 21 | **PASSED (28/28)** | Historical December 26 result; a different test selection/run. |
-| Full Maven suite on JDK 25 | Full test suite | **FAILED** | Historical result; Mockito/Byte Buddy Java 25 compatibility and database configuration errors. |
-| Live backend health | `GET /actuator/health` | **PASSED** | Returned `{"status":"UP"}`. |
-| System information | `GET /api/system/info` | **PASSED** | Project and pilot-area information returned. |
-| Places API | `GET /api/places` | **PASSED** | Returned 62 places. |
-| Facilities API | `GET /api/places/87/facilities` | **PASSED** | Returned HTTP 200 with an empty collection. |
-| Barriers API | `GET /api/barriers` | **PASSED** | Returned an empty collection. |
-| Guest authentication endpoint | `GET /api/auth/me` | **PASSED** | Returned HTTP 204 for an anonymous user. |
-| Guest preferences security | `GET /api/preferences` | **PASSED** | Returned HTTP 401 for an anonymous user, as expected. |
+| 1 | Map coordinate validation | Added `parseValidCoordValue` / `isValidCoordinate` (`-90..90`, `-180..180`, rejecting null/blank/NaN) in `js/map.js` across `showPickedPin`, `renderPlaces`, `focusPlace`, `renderBarriers`, and `renderRoute`. | **PASS** (code + `node -c` + live/fixture rendering) |
+| 2 | Search race conditions | Added `AbortController` cancellation in `js/api.js` + `placesRequestId` sequence guard and 300ms debounced search in `js/app.js`. | **PASS** (Edge CDP out-of-order `SLOW` vs `FAST` check: `RACE_GUARD_PASS: true`, `slowAborted: true`) |
+| 3 | Facility checklist CSS & 5-status badges | Added `.selected-facilities`, `.facility-list`, `.facility-item`, `.facility-status` in `css/styles.css` and `FACILITY_STATUSES` metadata in `js/config.js` + `js/app.js` for `YES`, `NO`, `UNKNOWN`, `PARTIAL`, `UNAVAILABLE` with visible text labels and formatted `observedAt`. | **PASS** (live empty `[]` + controlled 5-status fixture in Edge) |
+| 4 | Accessibility & Large Text / High Contrast conflict | Added `ArrowLeft`/`ArrowRight`/`Home`/`End` + roving `tabindex` on tablist, `aria-label` on Inspect/Admin buttons & review notes input, `<fieldset>`/`<legend>` on constraint groups, `.sr-only` `#place-selection-announcer`, High Contrast Leaflet popup CSS, and aligned `html.large-text` (`19px`) across `styles.css` & `day3-accessibility.css`. | **PASS** (DOM audit: `0` unlabelled of 59 inputs, `0` unnamed of 96 buttons, `19px` Large Text, `rgb(0,0,0)` High Contrast, 200% zoom & 375px mobile no overflow) |
+| 5 | Route planner blank-coord `0,0` bug | Added `parseCoordinatePair()` in `js/app.js` rejecting blank, non-numeric, and out-of-range coordinates before API submission (plus `handleBarrierSubmit` validation). | **PASS** (live Edge check rejected blank & `lat=95` before any API call) |
+| 6 | Web Speech Start/Stop controls | Added `#route-stop-speak-btn`, `#route-speech-status`, `#route-speech-unavailable-note`, `stopSpeakingDirections()`, and `speechSynthesis.cancel()` guards on start/clear/recalculate. | **PASS** (verified Start enables Stop & sets `Restart Reading`; Stop cancels & disables Stop; unavailable state handled) |
+| 7 | Frontend documentation sync | Updated `docs/FRONTEND_HANDOVER.md` and `docs/FRONTEND_TEST_REPORT.md` to reflect `/api/auth/me` `204`, facilities integration, actual DB counts, and honest test statuses. | **PASS** |
 
 ---
 
-## 2. Latest Maven Test Results — December 28
+## 3. Build, Static & Maven Test Results
 
-**Environment:** JDK 21
-**Java home:** `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`
-
-Latest selected test run:
-
-- Tests run: **22**
-- Failures: **0**
-- Errors: **0**
-- Skipped: **0**
-- Build result: **BUILD SUCCESS**
-
-The anonymous authentication test was updated to expect HTTP 204 when no authenticated principal exists.
-
-The earlier December 26 selected test run reported 28/28 passing. These are separate runs with different test selections; the latest verified result is 22/22.
-
-### Historical full-suite result
-
-The earlier full Maven test run using the system JDK 25 encountered:
-
-- Mockito/Byte Buddy compatibility errors because the installed Byte Buddy version did not officially support Java 25.
-- Database integration errors because the MySQL connection and database environment were unavailable at that time.
-
-A complete JDK 21 full-suite rerun has not yet been verified.
+| Check | Command | Environment | Result | Evidence / Notes |
+|---|---|---|---|---|
+| JS syntax checks | `node -c` on `config.js`, `api.js`, `map.js`, `app.js` | Node `v24.19.0` | **PASS (4/4)** | Exit code `0`, zero syntax errors after final edits. |
+| Static HTML & DOM binding check | Node inspection of `index.html` vs `app.js` | Node `v24.19.0` | **PASS** | `157` unique IDs, `0` duplicates, `0` missing `byId()` targets, `0` missing `label[for]` targets. |
+| Full Maven test suite (`accessable-core` + `accessable-web`) | `mvn -o test` | JDK `21.0.12.1` + MySQL `8.0.46` | **PASS (51/51)** | `accessable-core`: `7` run, `0` failures, `0` errors, `0` skipped. `accessable-web`: `44` run, `0` failures, `0` errors, `0` skipped. `BUILD SUCCESS`. |
+| Historical Dec 28 baseline | Selected JDK 21 tests (`22/22`) & live Dec 28 smoke checks | JDK 21 + MySQL | **PASS (Historical)** | Preserved from Dec 28 report; superseded by full 51/51 JDK 21 run above. |
 
 ---
 
-## 3. Live Browser QA — December 28
+## 4. Live Browser & API QA (2026-12-31 on `http://localhost:8080/`)
 
-| Browser test | Result | Evidence / Notes |
-|---|---|---|
-| Map loads | **PASS** | Map displayed successfully. |
-| Place markers | **PASS** | Place markers displayed. |
-| OpenStreetMap attribution | **PASS** | Attribution visible. |
-| Place search | **PASS** | Search results updated. |
-| Category filtering | **PASS** | Results updated after filtering. |
-| Place details panel | **PASS** | Selected place details displayed. |
-| Facility empty state | **PASS** | Displayed "No facility observations recorded for this place." |
-| Large Text ON/OFF | **PASS** | Both states visibly changed the interface. |
-| High Contrast ON/OFF | **PASS** | Both states visibly changed the interface. |
-| Keyboard-only navigation | **PASS** | Tab and Shift+Tab navigation worked. |
-| Visible keyboard focus | **PASS** | Focus outline was visible on interactive controls. |
-| Enter/Space activation | **PASS** | Tested keyboard activation worked. |
-| Mobile viewport | **PASS — user tested** | User reported successful mobile viewport testing. |
-| Browser zoom at 200% | **PASS — user tested** | User reported successful 200% zoom testing. |
-| Registration/login/logout | **PASS — user reported** | User reported successful sign-up, sign-in and sign-out testing. |
-| Empty routing graph message | **PASS** | Correctly displayed that no accessible route was available because the routing graph was empty. |
-| Actual route calculation | **NOT TESTED** | No route nodes or edges are currently loaded. |
-
-### Routing limitation
-
-The database currently has no route nodes or route edges.
-
-The frontend correctly reports that no accessible route is available. This is the expected empty-graph state, not proof that actual pedestrian route calculation works.
+| Test Name | Environment | Steps Performed | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|
+| Backend health & system info | Spring Boot + MySQL 8.0.46 | `GET /actuator/health`, `GET /api/system/info`, header pill check | `UP` and header shows `Backend Online` | Returned `{"status":"UP"}` and `Backend Online` | **PASS** |
+| Map load, 62 markers & OSM attribution | Headless Edge `1280x900` | Navigate to `/`, wait for places & Leaflet layers | 62 markers, 62 list items, OSM attribution visible | `62` list items, `62` circle markers, `© OpenStreetMap contributors` | **PASS** |
+| Guest session (`204 No Content`) | Headless Edge | Load `/` unauthenticated | `GET /api/auth/me` returns `204`; header `Guest`; Survey/Admin hidden | HTTP `204`, `Guest` pill, Survey/Admin hidden, `0` console errors | **PASS** |
+| Place search & selection | Headless Edge | Search `Thakur`, click `Inspect on Map` | Filtered list + details card + facility request | Matched `6` places; details card showed `DMW Thakur Village...`, `Unknown (Unverified)` | **PASS** |
+| Facility empty state (`200 []`) | Headless Edge | Inspect place `#87` / search match | Helpful empty message; never claim facilities absent | Displayed *"No facility observations recorded for this place. This means observations have not been logged yet, not that facilities are absent."* | **PASS** |
+| Route & barrier blank/out-of-range coord validation | Headless Edge | Submit blank coords and `lat=95` in Route & Barrier forms | Reject before API request; never convert blank to `0,0` | Rejected with validation alerts; no request sent | **PASS** |
+| Empty routing graph `NO_ROUTE` | Headless Edge + `POST /api/routes/calculate` | Submit valid coordinates (`19.2059, 72.8746` -> `19.207, 72.875`) | `routeFound: false`, `NO_ROUTE` badge, empty-graph message | Badge `No Route Found`; *"No accessible route available because the pedestrian routing graph is empty."* | **PASS** |
+| Keyboard tablist, Large Text, High Contrast | Headless Edge | Focus Places tab, press `ArrowRight`, toggle Large Text & High Contrast | Route tab activates/focuses; `19px` root font; `#000` bg | `afterArrowRight="tab-btn-route"`, `htmlFontSize="19px"`, `bodyBg="rgb(0, 0, 0)"` | **PASS** |
+| Mobile `375px` & `200%` zoom (`640px`) reflow | Headless Edge | Emulate `375x812` mobile and `640x480` 200% zoom | `scrollWidth <= clientWidth` | `true` for both `375px` and `640px` | **PASS** |
+| Registration (`USER`) & Preferences reload persistence | Headless Edge + MySQL 8.0.46 | Register `USER`, set `avoidUnknown`, `minWidthCm=120`, `highContrast`, `largeText`, `PUT /api/preferences`, reload page | Session & all saved preferences + UI modes restore; `localStorage` empty | Restored `(USER)`, `highContrast=true`, `largeText=true`, `avoidUnknown=true`, `minWidth="120"`, `localStorageKeys=[]` | **PASS** |
+| Barrier submission (`PENDING`) & public hiding | Headless Edge + MySQL 8.0.46 | Submit barrier targeting `placeId=87`, then `GET /api/barriers` | UI confirms `PENDING`; hidden from public `GET /api/barriers` | *"Barrier report #25 submitted with status PENDING..."*; `GET /api/barriers` returned `0` items | **PASS** |
+| Non-admin `403` enforcement | Headless Edge (logged in as `USER`) | Fetch `POST /api/surveys`, `GET /api/admin/surveys`, `GET /api/admin/barriers` | All return `403 Forbidden`; Survey/Admin UI hidden | `{surveyPost: 403, adminSurveys: 403, adminBarriers: 403}` | **PASS** |
+| Browser console & network errors (full QA run) | Headless Edge | Monitor `Runtime.consoleAPICalled`, `exceptionThrown`, `Network.loadingFailed` | Zero console/page/network errors | `consoleErrors: []`, `pageErrors: []`, `networkFailures: []` | **PASS** |
 
 ---
 
-## 4. Facilities Integration
+## 5. Controlled Browser Fixture UI Checks (Non-Live DB Data)
 
-The frontend now calls:
+> **Important:** Because `route_nodes`, `route_edges`, and `place_facilities` are currently empty (`0` rows) and `healthcare=clinic` is not yet normalized in MySQL, the UI rendering behaviors below were verified in headless Edge using CDP `Fetch` request interception. They prove frontend rendering works, **not** that live DB rows exist.
 
-`GET /api/places/{id}/facilities`
-
-Implemented behavior:
-
-- Displays a loading message while observations are fetched.
-- Displays facility observations when records exist.
-- Displays status, category, description, measurements and observation date when available.
-- Displays an explicit empty state when the API returns an empty collection.
-- Displays an error message if the request fails.
-- Uses text-based DOM rendering for API-provided content.
-
-**Verified:** API response and browser empty state.
-
-**Not yet verified:** Rendering a real facility observation record.
-
-An empty facility response does not mean the place has no facilities. It means no facility observations have been recorded for that place.
+| Test Name | Steps Performed | Actual Result | Status |
+|---|---|---|---|
+| Populated route UI (`VERIFIED`, `PARTIALLY_VERIFIED`, `UNVERIFIED`) | Intercepted `/api/routes/calculate` with each `verificationStatus`, coordinates, `totalDistanceMeters`, warnings, directions | Rendered polyline (`65` SVG paths), exact distance (`142.5 m`), distinct status badges, warnings list, turn-by-turn steps, and Speech Start/Stop buttons | **PASS (Controlled Fixture)** |
+| Web Speech Start & Stop controls | Mocked `window.speechSynthesis` in Edge, clicked `Read Directions`, then `Stop Reading` | Stop button enabled (`Restart Reading` label) while speaking; clicking Stop cancelled speech and disabled Stop button with polite status announcement | **PASS (Controlled Fixture)** |
+| Facility 5-status checklist (`YES`, `NO`, `PARTIAL`, `UNKNOWN`, `UNAVAILABLE`) | Intercepted `/api/places/87/facilities` with 5 rows including `measuredValue`, `unit`, `observedAt` | Rendered all 5 distinct text+badge labels (`YES — Available`, `NO — Not Available`, `PARTIAL — Partially Available`, `UNKNOWN — Unverified`, `UNAVAILABLE — Out of Service`), `8.2 percent_slope`, and formatted `Observed:` timestamp | **PASS (Controlled Fixture)** |
+| `CLINIC` category handling | Intercepted `/api/places?category=CLINIC` | Rendered `Sanjeevani Endoscopy Centre` with `CLINIC` category without errors | **PASS (Controlled Fixture)** |
+| Empty database `[]` behavior | Intercepted `/api/places` with `[]` | Displayed clear empty state message (`No places matched your search, or no place data has been loaded...`) with `0` console errors | **PASS (Controlled Fixture)** |
 
 ---
 
-## 5. Authentication and Security Checks
+## 6. Blocked / Remaining Live Integration & Manual NVDA Checks
 
-| Check | Result |
-|---|---|
-| Anonymous `/api/auth/me` request | **PASS — HTTP 204** |
-| Anonymous `/api/preferences` request | **PASS — HTTP 401** |
-| Updated anonymous authentication controller test | **PASS** |
-| Browser console after favicon and authentication fixes | **PASS — user reported no console errors** |
-| Full registration workflow | **PASS — user reported** |
-| Full login/logout workflow | **PASS — user reported** |
-| Authenticated preferences workflow | **NOT TESTED** |
-| Admin review authorization workflow | **NOT TESTED** |
-
-The favicon is linked from `/assets/favicon.svg`. The accessibility stylesheet is linked from `/css/day3-accessibility.css`.
+| Test Item | Status | Exact Blocker / Reason | Owner |
+|---|---|---|---|
+| Live populated route calculation against DB | **BLOCKED** | `route_nodes` and `route_edges` in local MySQL contain `0` rows (`data/osm/staging/osm_pilot_route_graph_import.sql` has not been imported into MySQL yet). | Member 1 / Member 2 |
+| Live populated `place_facilities` rendering against DB | **BLOCKED** | `facilities` (`0` rows) and `place_facilities` (`0` rows) are empty in MySQL (`database/facilities_seed.sql` not yet imported; no verified observations exist). | Member 1 |
+| Live `CLINIC` category query against DB | **BLOCKED** | Live DB currently has `0` `CLINIC` rows (`healthcare=clinic = 1` still unnormalized on `Sanjeevani Endoscopy Centre`). | Member 1 |
+| Live `VOLUNTEER` survey submission (`PLACE`/`EDGE`/`NODE`) | **BLOCKED** | No `VOLUNTEER` account exists in MySQL `users` (`VOLUNTEER = 0`), and `route_nodes`/`route_edges` are empty (`0` rows for `EDGE`/`NODE` targets). | Member 1 / Member 2 |
+| Live `ADMIN` review (`APPROVED`/`REJECTED` barriers & surveys) | **BLOCKED** | No `ADMIN` account exists in MySQL `users` (`ADMIN = 0`). | Member 1 / Member 2 |
+| Windows NVDA screen-reader live walkthrough | **NOT TESTED** | `nvda.exe` is not installed on this Windows host; automated DOM/ARIA/keyboard checks passed (`59/59` labelled inputs, `96/96` named buttons, tablist arrows, live regions), and live NVDA speech-output verification must be run manually by Member 3 on a machine with NVDA. | Member 3 (Manual) |
 
 ---
 
-## 6. Remaining QA Work
+## 7. Data Integrity Statement
 
-The following checks have not yet been completed and must not be treated as passing:
-
-1. Screen-reader testing and live announcement verification.
-4. Actual facility record rendering.
-6. Preferences workflow for an authenticated user.
-7. Barrier submission workflow.
-8. Volunteer survey submission workflow.
-9. Admin review workflow using an authorized ADMIN account.
-10. Actual pedestrian route calculation with a populated routing graph.
-11. Empty-database behavior.
-12. Full JDK 21 Maven test suite and database-backed integration tests.
-
----
-
-## 7. Data Integrity and Project Constraints
-
-- All 62 imported pilot places currently have `UNKNOWN` accessibility status.
-- No accessibility observations or route data have been fabricated.
-- An empty facilities response is not interpreted as proof that facilities are absent.
-- No accessible route is claimed while the routing graph is empty.
-- OpenStreetMap data establishes geographic information, not verified accessibility.
-- Accessibility claims must remain appropriately unverified until supported by observations and the required review process.
-
----
-
-## 8. Conclusion
-
-The main Member 3 frontend implementation and several important integration fixes have been completed and verified.
-
-The map, place search, category filtering, place details, facility empty state, accessibility controls and keyboard navigation have passed the browser checks performed on December 28.
-
-The latest selected JDK 21 Maven tests passed 22/22, and the latest Maven packaging build succeeded.
-
-However, the complete end-to-end QA process is not finished. Mobile, screen-reader, authenticated workflows, admin review, actual facility records, populated route calculation and full database-backed integration testing remain outstanding.
-
-Only checks explicitly marked **PASS** above have been verified. Remaining work is explicitly marked **NOT TESTED**.
-
-**Member 3 status:** Core frontend implementation substantially complete; final integration and comprehensive QA still in progress.
+- No accessibility observations, facilities, routes, or `ADMIN`/`VOLUNTEER` accounts were fabricated.
+- All 62 live DB places remain `UNKNOWN`.
+- Empty `[]` facility responses remain clearly distinguished from `NO` or `UNAVAILABLE`.
+- No formal WCAG certification is claimed.
