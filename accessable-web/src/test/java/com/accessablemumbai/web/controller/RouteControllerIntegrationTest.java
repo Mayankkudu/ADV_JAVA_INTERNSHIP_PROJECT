@@ -282,6 +282,119 @@ class RouteControllerIntegrationTest {
                 .andExpect(jsonPath("$.fields.maxSlopePercent").exists());
     }
 
+    @Test
+    void respectsDisconnectedGraphsOneWayEdgesMissingAttributesAndNodeBarriers() throws Exception {
+        RouteNodeEntity nodeA = saveNode(19.2080, 72.8760, "One-Way Start");
+        RouteNodeEntity nodeB = saveNode(19.2083, 72.8763, "One-Way End");
+        RouteNodeEntity nodeC = saveNode(19.2086, 72.8766, "Mid Node");
+        RouteNodeEntity nodeD = saveNode(19.2089, 72.8769, "End Node");
+        RouteNodeEntity island = saveNode(19.2095, 72.8775, "Disconnected Island");
+
+        // Directed A -> B only (one-way).
+        saveEdge(nodeA.getNodeId(), nodeB.getNodeId(), 35.0, AccessibilityStatus.ACCESSIBLE, 150.0, 2.0, false, false);
+
+        // Two-hop path B -> C -> D where B -> C has missing (null) width & slope.
+        saveEdge(nodeB.getNodeId(), nodeC.getNodeId(), 20.0, AccessibilityStatus.ACCESSIBLE, null, null, false, false);
+        saveEdge(nodeC.getNodeId(), nodeD.getNodeId(), 20.0, AccessibilityStatus.ACCESSIBLE, 150.0, 2.0, false, false);
+
+        // One-way A -> B succeeds; reverse B -> A returns NO_ROUTE.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "stepFree": true,
+                                  "avoidUnknown": true
+                                }
+                                """.formatted(nodeA.getNodeId(), nodeB.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(true));
+
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "stepFree": true,
+                                  "avoidUnknown": false
+                                }
+                                """.formatted(nodeB.getNodeId(), nodeA.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+
+        // Disconnected node returns NO_ROUTE even when graph is non-empty.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d
+                                }
+                                """.formatted(nodeA.getNodeId(), island.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+
+        // Missing width/slope along B -> C: allowed with warning when avoidUnknown=false; excluded when true.
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "minWidthCm": 120.0,
+                                  "maxSlopePercent": 5.0,
+                                  "avoidUnknown": false
+                                }
+                                """.formatted(nodeB.getNodeId(), nodeD.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(true))
+                .andExpect(jsonPath("$.warnings[0]").exists());
+
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "minWidthCm": 120.0,
+                                  "maxSlopePercent": 5.0,
+                                  "avoidUnknown": true
+                                }
+                                """.formatted(nodeB.getNodeId(), nodeD.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+
+        // Approved barrier targeting intermediate nodeC blocks B -> D; PENDING barrier does not.
+        UserEntity user = saveUser("qa_node_bar@example.invalid");
+        BarrierEntity nodeBarrier = new BarrierEntity();
+        nodeBarrier.setUserId(user.getUserId());
+        nodeBarrier.setNodeId(nodeC.getNodeId());
+        nodeBarrier.setBarrierType("BLOCKED_CROSSING");
+        nodeBarrier.setDescription("Node barrier");
+        nodeBarrier.setLatitude(new BigDecimal("19.2086"));
+        nodeBarrier.setLongitude(new BigDecimal("72.8766"));
+        nodeBarrier.setStatus(ReviewStatus.APPROVED);
+        barrierRepository.saveAndFlush(nodeBarrier);
+
+        mockMvc.perform(post("/api/routes/calculate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "startNodeId": %d,
+                                  "endNodeId": %d,
+                                  "avoidUnknown": false
+                                }
+                                """.formatted(nodeB.getNodeId(), nodeD.getNodeId())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.routeFound").value(false))
+                .andExpect(jsonPath("$.verificationStatus").value("NO_ROUTE"));
+    }
+
     private RouteNodeEntity saveNode(double lat, double lon, String landmark) {
         RouteNodeEntity node = new RouteNodeEntity();
         node.setLatitude(BigDecimal.valueOf(lat));

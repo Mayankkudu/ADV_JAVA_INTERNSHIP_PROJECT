@@ -45,6 +45,12 @@ class FrontendContractAndSessionTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("AccessAble Mumbai")));
 
+        mockMvc.perform(get("/assets/favicon.svg"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/css/day3-accessibility.css"))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/system/info"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.project").value("AccessAble Mumbai"))
@@ -144,19 +150,47 @@ class FrontendContractAndSessionTest {
                 .andExpect(jsonPath("$.voiceAssistance").value(true))
                 .andExpect(jsonPath("$.highContrast").value(true));
 
+        PlaceEntity targetPlace = new PlaceEntity();
+        targetPlace.setOsmId(-930002L);
+        targetPlace.setName("Session Barrier Place");
+        targetPlace.setCategory("park");
+        targetPlace.setLatitude(new BigDecimal("19.2059442"));
+        targetPlace.setLongitude(new BigDecimal("72.8745916"));
+        targetPlace.setOverallAccessibilityStatus(AccessibilityStatus.UNKNOWN);
+        PlaceEntity savedPlace = placeRepository.saveAndFlush(targetPlace);
+
+        mockMvc.perform(post("/api/barriers")
+                        .session(session)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "barrierType": "BROKEN_FOOTPATH",
+                                  "description": "Session-authenticated barrier report",
+                                  "latitude": 19.2059442,
+                                  "longitude": 72.8745916,
+                                  "placeId": %d
+                                }
+                                """.formatted(savedPlace.getPlaceId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING"));
+
         // Logout returns 204 and invalidates session.
         mockMvc.perform(post("/api/auth/logout").session(session))
                 .andExpect(status().isNoContent());
 
         assertTrue(session.isInvalid());
 
-        // Guest requests without a valid session return 204.
-mockMvc.perform(get("/api/auth/me"))
-        .andExpect(status().isNoContent());
+        // Guest requests without a valid session return 204 on /api/auth/me.
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isNoContent());
 
-// Preferences still require authentication.
-mockMvc.perform(get("/api/preferences"))
-        .andExpect(status().isUnauthorized());
+        // Protected endpoints still require authentication.
+        mockMvc.perform(get("/api/preferences"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/barriers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"barrierType\":\"OTHER\",\"description\":\"Unauth\",\"latitude\":19.2,\"longitude\":72.8,\"placeId\":1}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

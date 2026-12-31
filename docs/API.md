@@ -39,7 +39,7 @@
 | `POST` | `/api/auth/register` | Public | Register a `USER` account and start session |
 | `POST` | `/api/auth/login` | Public | Authenticate with email/password and start session |
 | `POST` | `/api/auth/logout` | Public | Invalidate current session (`204 No Content`) |
-| `GET` | `/api/auth/me` | Authenticated | Return current authenticated user (`401` if guest) |
+| `GET` | `/api/auth/me` | Public (guest-safe) | Return current user (`200`) or `204 No Content` if guest |
 | `GET` | `/api/preferences` | Authenticated | Read authenticated user's own preferences |
 | `PUT` | `/api/preferences` | Authenticated | Update authenticated user's own preferences |
 | `GET` | `/api/barriers` | Public | List `APPROVED` barrier reports only |
@@ -154,8 +154,9 @@
 - **Errors:** `400 Bad Request` (validation), `401 Unauthorized` (`{"error":"Invalid email or password"}`).
 
 ### `GET /api/auth/me`
-- **Auth:** Authenticated (`401 Unauthorized` if anonymous)
-- **Response (`200 OK`, `AuthUserResponse`):** `{ "userId", "name", "email", "role" }`.
+- **Auth:** Public (`permitAll` so guest page loads do not trigger `401` console noise)
+- **Response (`200 OK`, `AuthUserResponse`):** `{ "userId", "name", "email", "role" }` when signed in.
+- **Response (`204 No Content`):** empty body when anonymous/guest.
 
 ### `POST /api/auth/logout`
 - **Auth:** Public
@@ -278,6 +279,8 @@ Strictly scoped to the authenticated principal's own `userId` (any client-suppli
 ---
 
 ## 7. Route Calculation (`RouteController`, `DijkstraRouter`)
+
+> See [ROUTE_GRAPH_IMPORT_CONTRACT.md](ROUTE_GRAPH_IMPORT_CONTRACT.md) for the `route_nodes` / `route_edges` import specification.
 
 ### `POST /api/routes/calculate`
 - **Auth:** Public (if signed in, defaults are loaded from saved `preferences` and merged with request overrides; if anonymous, defaults to `stepFree=true`, `avoidUnknown=false`, `minWidthCm=null`, `maxSlopePercent=null`, `tactileGuidance=false`, `audibleGuidance=false`).
