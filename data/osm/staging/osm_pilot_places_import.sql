@@ -49,7 +49,7 @@ VALUES
 (8615092501, 'NODE', 'Madrasi Kaapi House', 'CAFE', NULL, 19.2114438, 72.873429, 'OpenStreetMap', 'UNKNOWN', NULL),
 (8797441441, 'NODE', 'Akurli Maternity Home', 'HOSPITAL', NULL, 19.2076635, 72.877233, 'OpenStreetMap', 'UNKNOWN', NULL),
 (8797549260, 'NODE', 'ESIC Hospital', 'HOSPITAL', NULL, 19.2071803, 72.8769761, 'OpenStreetMap', 'UNKNOWN', NULL),
-(8959220642, 'NODE', 'Sanjeevani Endoscopy Centre', 'healthcare=clinic', NULL, 19.2118517, 72.8696125, 'OpenStreetMap', 'UNKNOWN', NULL),
+(8959220642, 'NODE', 'Sanjeevani Endoscopy Centre', 'CLINIC', NULL, 19.2118517, 72.8696125, 'OpenStreetMap', 'UNKNOWN', NULL),
 (11430465716, 'NODE', 'babri masjid', 'PLACE_OF_WORSHIP', NULL, 19.2095964, 72.8801245, 'OpenStreetMap', 'UNKNOWN', NULL),
 (12009425718, 'NODE', 'Liny Lingerie', 'CLOTHES', NULL, 19.2043447, 72.8710381, 'OpenStreetMap', 'UNKNOWN', NULL),
 (13505618588, 'NODE', 'DMW Thakur Village - Dimsum Momos Wontons', 'RESTAURANT', NULL, 19.2108018, 72.8744902, 'OpenStreetMap', 'UNKNOWN', NULL),

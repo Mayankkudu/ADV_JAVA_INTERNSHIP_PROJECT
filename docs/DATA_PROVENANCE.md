@@ -1,4 +1,4 @@
-﻿# OpenStreetMap Data Provenance
+# OpenStreetMap Data Provenance
 
 ## Project
 AccessAble Mumbai
@@ -61,7 +61,7 @@ It maps original OSM key/value categories to the primary category used in the pl
 
 Two multi-category records received explicit primary-category decisions:
 - Nature's Basket (OSM ID 2097757621): SUPERMARKET
-- Sanjeevani Endoscopy Centre (OSM ID 8959220642): healthcare=clinic
+- Sanjeevani Endoscopy Centre (OSM ID 8959220642): CLINIC (normalized from `healthcare=clinic` on 2027-01-01 to align with frontend/backend category tokens; original tags `amenity=clinic` and `healthcare=clinic` remain preserved in the JSON data)
 
 Original categories remain preserved in the JSON data.
 
@@ -80,3 +80,17 @@ Future OSM refreshes must preserve OSM IDs and types, retain source provenance, 
 
 ## Attribution
 © OpenStreetMap contributors. Data is available under the Open Database Licence (ODbL) 1.0.
+
+## Pilot Route Graph & Facilities Catalogue Update (2027-01-01)
+- **Route graph staging & import:**
+  - Staging JSON: `data/osm/staging/osm_pilot_route_graph_staging.json`
+  - SQL import: `data/osm/staging/osm_pilot_route_graph_import.sql`
+  - Validation report: `docs/ROUTE_GRAPH_VALIDATION_REPORT.md`
+  - Import & integrity report: `docs/PILOT_DATABASE_IMPORT_REPORT.md`
+  - Source extract: `data/osm/raw/osm_pilot_raw.json` (Overpass API timestamp `2026-12-26T07:23:59Z`)
+  - Imported totals: `637` `route_nodes` (`167` `INTERSECTION`, `470` `WAYPOINT`), `1,420` directed `route_edges` (`710` bidirectional pairs).
+  - Accessibility status: all `1,420` directed edges remain `UNKNOWN`; all unmeasured physical attributes remain `NULL` (only `6` edges carry `surface_condition = 'asphalt'` from OSM tags).
+- **Facilities catalogue seed:**
+  - SQL seed: `database/facilities_seed.sql`
+  - Imported total: `20` standardized facility definitions (`MOBILITY=8`, `VISION=6`, `HEARING=3`, `COGNITIVE=2`, `GENERAL=1`).
+  - Place-level observations (`place_facilities`): `0` rows; no accessibility observations have been assumed or fabricated.

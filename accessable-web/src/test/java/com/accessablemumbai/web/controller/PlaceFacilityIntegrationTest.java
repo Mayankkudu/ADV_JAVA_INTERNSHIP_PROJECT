@@ -102,11 +102,16 @@ class PlaceFacilityIntegrationTest {
             PlaceFacilityStatus status,
             BigDecimal measuredValue,
             String unit) {
-        FacilityEntity facility = new FacilityEntity();
-        facility.setFacilityName(name);
-        facility.setCategory(category);
-        facility.setDescription("Synthetic test facility");
-        FacilityEntity savedFacility = facilityRepository.saveAndFlush(facility);
+        FacilityEntity savedFacility = facilityRepository.findAll().stream()
+                .filter(existing -> name.equals(existing.getFacilityName()))
+                .findFirst()
+                .orElseGet(() -> {
+                    FacilityEntity facility = new FacilityEntity();
+                    facility.setFacilityName(name);
+                    facility.setCategory(category);
+                    facility.setDescription("Synthetic test facility");
+                    return facilityRepository.saveAndFlush(facility);
+                });
 
         PlaceFacilityEntity pf = new PlaceFacilityEntity();
         pf.setId(new PlaceFacilityId(place.getPlaceId(), savedFacility.getFacilityId()));

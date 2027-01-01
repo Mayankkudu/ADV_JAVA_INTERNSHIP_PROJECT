@@ -3,7 +3,7 @@
   "description": "Mapping from original OpenStreetMap category tags to the category values intended for the places table.",
   "rules": {
     "preserve_original_tags": true,
-    "clinic_categories": "Keep both clinic category values exactly as their original OSM tags; do not merge them into CLINIC.",
+    "clinic_categories": "Normalize both amenity=clinic and healthcare=clinic to CLINIC in places.category while preserving original_categories and osm_tags in JSON.",
     "source_data_modified": false,
     "database_import_performed": false
   },
@@ -13,7 +13,7 @@
     "amenity=bus_station": "BUS_STATION",
     "amenity=cafe": "CAFE",
     "amenity=cinema": "CINEMA",
-    "amenity=clinic": "amenity=clinic",
+    "amenity=clinic": "CLINIC",
     "amenity=fast_food": "FAST_FOOD",
     "amenity=hospital": "HOSPITAL",
     "amenity=ice_cream": "ICE_CREAM",
@@ -22,7 +22,7 @@
     "amenity=police": "POLICE",
     "amenity=restaurant": "RESTAURANT",
     "amenity=school": "SCHOOL",
-    "healthcare=clinic": "healthcare=clinic",
+    "healthcare=clinic": "CLINIC",
     "healthcare=laboratory": "LABORATORY",
     "healthcare=yes": "HEALTHCARE",
     "leisure=fitness_centre": "FITNESS_CENTRE",
