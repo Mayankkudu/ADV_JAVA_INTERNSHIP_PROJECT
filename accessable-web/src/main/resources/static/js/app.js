@@ -643,6 +643,17 @@
                 populateDatalists();
             }
             renderPlacesList();
+            if (state.selectedPlace) {
+                const updatedSelected = state.places.find(function (p) {
+                    return String(p.id) === String(state.selectedPlace.id);
+                }) || state.allPlacesForSelect.find(function (p) {
+                    return String(p.id) === String(state.selectedPlace.id);
+                });
+                if (updatedSelected) {
+                    state.selectedPlace = updatedSelected;
+                    renderSelectedPlaceCard();
+                }
+            }
             if (state.mapInstance) {
                 state.mapInstance.renderPlaces(state.places, state.selectedPlace ? state.selectedPlace.id : null);
             }
@@ -1040,10 +1051,11 @@
             applyPreferencesToRouteForm();
         } catch (err) {
             // 401 handled gracefully if session expired
-            if (err && err.status === 401) {
-                state.user = null;
-                updateAuthUI();
-            }
+           if (err && err.status === 401) {
+    state.user = null;
+    updateAuthUI();
+    clearSessionUIArtifacts();
+}
         }
     }
 
@@ -1106,26 +1118,43 @@
         }
     }
 
-    // --- Authentication ---
-    async function restoreSession() {
-        try {
-            const user = await api.getMe();
-            state.user = user;
-        } catch (err) {
-            state.user = null;
+  function clearSessionUIArtifacts() {
+    hideFeedback(byId('barrier-feedback'));
+    hideFeedback(byId('prefs-feedback'));
+    hideFeedback(byId('survey-feedback'));
+    hideFeedback(byId('admin-feedback'));
+
+    if (!state.user) {
+        clearChildren(byId('surveys-list'));
+        clearChildren(byId('admin-surveys-list'));
+        clearChildren(byId('admin-barriers-list'));
+    }
+}
+ async function restoreSession() {
+    try {
+        const user = await api.getMe();
+        state.user = user;
+    } catch (err) {
+        state.user = null;
+    }
+
+    updateAuthUI();
+    clearSessionUIArtifacts();
+
+    if (state.user) {
+        await loadPreferences();
+
+        const role = String(state.user.role || '').toUpperCase();
+
+        if (role === 'VOLUNTEER' || role === 'ADMIN') {
+            await loadSurveys();
         }
-        updateAuthUI();
-        if (state.user) {
-            await loadPreferences();
-            const role = String(state.user.role || '').toUpperCase();
-            if (role === 'VOLUNTEER' || role === 'ADMIN') {
-                await loadSurveys();
-            }
-            if (role === 'ADMIN') {
-                await loadAdminQueues();
-            }
+
+        if (role === 'ADMIN') {
+            await loadAdminQueues();
         }
     }
+}
 
     async function handleLogin(event) {
         event.preventDefault();
@@ -1143,6 +1172,7 @@
             byId('login-password').value = '';
             state.user = user;
             updateAuthUI();
+            clearSessionUIArtifacts();
             await loadPreferences();
             const role = String(user.role || '').toUpperCase();
             if (role === 'VOLUNTEER' || role === 'ADMIN') {
@@ -1177,6 +1207,7 @@
             byId('register-password').value = '';
             state.user = user;
             updateAuthUI();
+            clearSessionUIArtifacts();
             await loadPreferences();
             showFeedback(feedback, 'success', 'Account created and signed in as ' + user.name + ' (role: ' + user.role + ').');
         } catch (err) {
@@ -1205,6 +1236,7 @@
         applyDisplayPreferences();
         applyPreferencesToRouteForm();
         updateAuthUI();
+        clearSessionUIArtifacts();
         showFeedback(feedback, 'info', 'You have signed out.');
     }
 

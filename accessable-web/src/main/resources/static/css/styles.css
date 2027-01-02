@@ -555,6 +555,10 @@ body.high-contrast .status-partial {
     border-style: dotted;
 }
 
+body.high-contrast .status-unavailable {
+    border-style: double;
+}
+
 #route-warnings-container {
     margin-top: 0.65rem;
 }
