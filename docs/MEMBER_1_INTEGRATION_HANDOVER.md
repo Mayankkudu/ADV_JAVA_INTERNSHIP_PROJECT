@@ -98,3 +98,75 @@ All `62` places (`place_id` `1..62`) are in `accessable_mumbai` with `overall_ac
 | `50` | Thakur Stadium | `PARK` | `394` | `74.6 m` |
 
 *(Note 1)* `place_id = 41` was normalized from `healthcare=clinic` to `CLINIC` across `osm_category_mapping.json`, `osm_pilot_places_import.json`, `osm_pilot_places_import.sql`, and MySQL `places`, and verified live via `GET /api/places?category=CLINIC`. Original OSM tags remain preserved in the JSON files.
+
+---
+
+## 3. Stage 3–4 Shared QA Sync, Least-Privilege Grants, QA Accounts & Rollback
+
+### 3.1 Confirmed Target QA Database & Least-Privilege Grants (Verified `2027-01-02`)
+- **MySQL version & port:** `8.0.46` on `127.0.0.1:3306` (`accessable_mumbai`; never MySQL `8.4`).
+- **Runtime `.env` user:** `accessable_app` (`DB_URL=jdbc:mysql://localhost:3306/accessable_mumbai`; **no `root`** in `.env`).
+- **Verified `SHOW GRANTS FOR CURRENT_USER()` output:**
+  - `GRANT USAGE ON *.* TO 'accessable_app'@'localhost'`
+  - `GRANT SELECT, INSERT, UPDATE, DELETE ON accessable_mumbai.* TO 'accessable_app'@'localhost'`
+- **Pre-QA backup (outside Git):** `backups/accessable_mumbai_pre_qa_20270102_185738.sql` (`197,912` bytes, `mysqldump --single-transaction --no-tablespaces` exit `0`, ignored by `/backups/` in `.gitignore`).
+- **Idempotent 3-script sync rerun check (`2027-01-02`):** Re-executed `osm_pilot_places_import.sql`, `facilities_seed.sql`, and `osm_pilot_route_graph_import.sql` (all exit `0`) and verified exact counts: **`62`** places (`62` `UNKNOWN`), **`20`** facilities, **`0`** `place_facilities`, **`637`** `route_nodes`, **`1,420`** `route_edges` (`1,420` `UNKNOWN`, `0` self-loops, `0` non-positive distances).
+- *(Fresh empty machine note: run `database/schema.sql` first as a privileged MySQL 8.0 admin user, then run the 3 idempotent data SQL files above.)*
+
+### 3.2 Controlled Local QA Account Provisioning (Zero Real Passwords in Git)
+For Member 3 authenticated browser QA (`USER`, `VOLUNTEER`, `ADMIN`):
+
+1. **Standard `USER` account (public self-registration):**
+   Register via `POST /api/auth/register` (or the Account tab UI), which always assigns `role = 'USER'` and hashes the password with BCrypt server-side:
+   ```json
+   {
+     "name": "QA Standard User",
+     "email": "qa.user@local.test",
+     "password": "<choose-local-qa-password-min-8-chars>"
+   }
+   ```
+2. **Controlled local QA `VOLUNTEER` and `ADMIN` accounts:**
+   Register both accounts via `POST /api/auth/register` using locally chosen passwords (never commit real passwords to Git, docs, or `.env`), then promote their roles locally in MySQL:
+   ```sql
+   USE accessable_mumbai;
+   UPDATE users SET role = 'VOLUNTEER' WHERE email = 'qa.volunteer@local.test';
+   UPDATE users SET role = 'ADMIN'     WHERE email = 'qa.admin@local.test';
+   SELECT user_id, name, email, role FROM users ORDER BY user_id;
+   ```
+   Confirm `qa.user@local.test` remains `USER`, `qa.volunteer@local.test` is `VOLUNTEER`, and `qa.admin@local.test` is `ADMIN`.
+
+### 3.3 Post-QA Rollback & Pre-Survey Clean Restore Procedure
+If Member 3 approves test barriers or surveys during E2E QA and the team wants to restore the clean pre-survey state (`all UNKNOWN`, `0` `place_facilities`, `0` approved barriers):
+
+1. **Obtain explicit team approval** before running any destructive SQL or dump restore.
+2. **Verify backup file:** Confirm `backups/accessable_mumbai_pre_qa_20270102_185738.sql` (or a newer pre-QA dump) exists and inspect current row counts first.
+3. **Option A — Full pre-QA dump restore (team-approved, replaces all post-backup rows including QA users/preferences):**
+   ```powershell
+   Get-Content -Raw ".\backups\accessable_mumbai_pre_qa_20270102_185738.sql" | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -h 127.0.0.1 -P 3306 -u accessable_app -p --default-character-set=utf8mb4
+   ```
+   *(Note: if the dump contains `CREATE DATABASE` / `CREATE TABLE` DDL statements, execute the restore using an account with DDL privileges or run Option B.)*
+4. **Option B — Targeted DML reset to pre-survey `UNKNOWN` state (preserves QA `users` if desired, requires team sign-off):**
+   ```sql
+   USE accessable_mumbai;
+   START TRANSACTION;
+   DELETE FROM audit_logs;
+   DELETE FROM verifications;
+   DELETE FROM barriers;
+   DELETE FROM place_facilities;
+   UPDATE route_edges
+      SET accessibility_status = 'UNKNOWN',
+          width_cm = NULL,
+          slope_percent = NULL,
+          has_stairs = NULL,
+          has_tactile_paving = NULL,
+          has_overhead_obstacle = NULL,
+          has_open_drain = NULL,
+          has_open_manhole = NULL,
+          is_blocked = NULL,
+          source_survey_id = NULL,
+          observed_at = NULL;
+   UPDATE places SET overall_accessibility_status = 'UNKNOWN', entrance_node_id = NULL;
+   DELETE FROM survey_submissions;
+   COMMIT;
+   ```
+5. **Post-restore verification:** Re-run the Section 6 checks in [OSM_IMPORT_RUNBOOK.md](OSM_IMPORT_RUNBOOK.md) and confirm `62` places (`62` `UNKNOWN`), `20` facilities, `0` `place_facilities`, `637` nodes, and `1,420` edges (`1,420` `UNKNOWN`).
