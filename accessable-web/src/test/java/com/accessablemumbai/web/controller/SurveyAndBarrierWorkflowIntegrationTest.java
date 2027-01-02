@@ -260,6 +260,92 @@ class SurveyAndBarrierWorkflowIntegrationTest {
                 .andExpect(jsonPath("$[*].barrierId", hasItem(barrierId.intValue())));
     }
 
+    @Test
+    void volunteerListIsScopedToOwnSubmissionsWhileAdminCanFilterAndReject() throws Exception {
+        UserEntity volunteerA = saveUser("qa_vol_a@example.invalid", UserRole.VOLUNTEER);
+        UserEntity volunteerB = saveUser("qa_vol_b@example.invalid", UserRole.VOLUNTEER);
+        UserEntity admin = saveUser("qa_admin_reject@example.invalid", UserRole.ADMIN);
+        PlaceEntity place = savePlace("Synthetic Rejection Place", -910003L);
+
+        MvcResult submitSurvey = mockMvc.perform(post("/api/surveys")
+                        .with(user(AppUserPrincipal.from(volunteerA)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "surveyType": "PLACE",
+                                  "placeId": %d,
+                                  "payload": {"overallAccessibilityStatus": "ACCESSIBLE"}
+                                }
+                                """.formatted(place.getPlaceId())))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long surveyId = extractLongField(submitSurvey, "surveyId");
+
+        // Volunteer A sees their submission; Volunteer B does NOT; ADMIN sees it in /api/admin/surveys?status=PENDING.
+        mockMvc.perform(get("/api/surveys").with(user(AppUserPrincipal.from(volunteerA))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].surveyId", hasItem(surveyId.intValue())));
+
+        mockMvc.perform(get("/api/surveys").with(user(AppUserPrincipal.from(volunteerB))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].surveyId", not(hasItem(surveyId.intValue()))));
+
+        mockMvc.perform(get("/api/admin/surveys")
+                        .param("status", "PENDING")
+                        .with(user(AppUserPrincipal.from(admin))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].surveyId", hasItem(surveyId.intValue())));
+
+        // Admin rejects survey -> target place stays UNKNOWN, status becomes REJECTED, audit log written.
+        mockMvc.perform(post("/api/admin/surveys/{id}/review", surveyId)
+                        .with(user(AppUserPrincipal.from(admin)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"REJECTED\",\"notes\":\"Insufficient photo proof\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+
+        assertEquals(AccessibilityStatus.UNKNOWN, placeRepository.findById(place.getPlaceId()).orElseThrow().getOverallAccessibilityStatus());
+        List<AuditLogEntity> surveyAudits = auditLogRepository
+                .findByEntityTypeAndEntityIdOrderByCreatedAtDescLogIdDesc("SURVEY_SUBMISSION", surveyId);
+        assertEquals("SURVEY_REJECTED", surveyAudits.get(0).getAction());
+
+        // User submits barrier, ADMIN rejects -> hidden from public GET /api/barriers, verification & audit recorded.
+        UserEntity reporter = saveUser("qa_reporter_reject@example.invalid", UserRole.USER);
+        MvcResult submitBarrier = mockMvc.perform(post("/api/barriers")
+                        .with(user(AppUserPrincipal.from(reporter)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "barrierType": "UNCONFIRMED",
+                                  "description": "Duplicate unverified barrier report",
+                                  "latitude": 19.2059,
+                                  "longitude": 72.8745,
+                                  "placeId": %d
+                                }
+                                """.formatted(place.getPlaceId())))
+                .andExpect(status().isCreated())
+                .andReturn();
+        Long barrierId = extractLongField(submitBarrier, "barrierId");
+
+        mockMvc.perform(post("/api/admin/barriers/{id}/review", barrierId)
+                        .with(user(AppUserPrincipal.from(admin)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"REJECTED\",\"notes\":\"Could not verify\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"));
+
+        List<VerificationEntity> verifications = verificationRepository.findByBarrierIdOrderByVerifiedAtDesc(barrierId);
+        assertEquals(VerificationDecision.REJECTED, verifications.get(0).getDecision());
+
+        List<AuditLogEntity> barrierAudits = auditLogRepository
+                .findByEntityTypeAndEntityIdOrderByCreatedAtDescLogIdDesc("BARRIER", barrierId);
+        assertEquals("BARRIER_REJECTED", barrierAudits.get(0).getAction());
+
+        mockMvc.perform(get("/api/barriers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].barrierId", not(hasItem(barrierId.intValue()))));
+    }
+
     private UserEntity saveUser(String email, UserRole role) {
         UserEntity user = new UserEntity();
         user.setName("QA User");
