@@ -77,7 +77,7 @@
                 </form>
 
                 <span id="place-selection-announcer" class="sr-only" aria-live="polite"></span>
-                <div id="place-selected-card" class="card-box hidden">
+                <div id="place-selected-card" class="card-box hidden" tabindex="-1">
                     <div class="item-card-header">
                         <h3 id="selected-place-name" class="item-card-title"></h3>
                         <span id="selected-place-status" class="status-badge"></span>
@@ -215,17 +215,18 @@
                 <div id="route-feedback" class="feedback-box hidden" role="alert"></div>
                 <div id="route-result-card" class="card-box hidden" aria-live="polite">
                     <div class="item-card-header">
-                        <strong id="route-result-title">Route Result</strong>
+                        <h3 id="route-result-title" class="item-card-title">Route Result</h3>
                         <span id="route-verification-badge" class="status-badge"></span>
                     </div>
                     <p id="route-result-summary" class="item-card-meta"></p>
-                    <div id="route-warnings-container" class="hidden">
-                        <h3 class="sub-heading">Warnings &amp; Notices</h3>
+                    <div id="route-verification-alert" class="feedback-box warning hidden" role="status"></div>
+                    <div id="route-warnings-container" class="feedback-box warning hidden">
+                        <h4 class="sub-heading" style="margin-top:0;">Warnings &amp; Notices</h4>
                         <ul id="route-warnings-list" class="warnings-list"></ul>
                     </div>
                     <div id="route-directions-container" class="hidden">
                         <div class="item-card-header">
-                            <h3 class="sub-heading">Step-by-Step Directions</h3>
+                            <h4 class="sub-heading">Step-by-Step Directions</h4>
                             <div class="btn-row" style="margin-top:0;">
                                 <button id="route-speak-btn" type="button" class="btn btn-sm hidden">Read Directions</button>
                                 <button id="route-stop-speak-btn" type="button" class="btn btn-sm hidden" disabled>Stop Reading</button>

@@ -134,8 +134,8 @@
             return request('/api/places/' + encodeURIComponent(id));
         },
 
-        getPlaceFacilities: function (id) {
-            return request('/api/places/' + encodeURIComponent(id) + '/facilities');
+        getPlaceFacilities: function (id, requestOptions) {
+            return request('/api/places/' + encodeURIComponent(id) + '/facilities', requestOptions);
         },
 
         // Routes

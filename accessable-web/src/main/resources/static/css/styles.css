@@ -547,6 +547,18 @@ body.high-contrast .status-badge {
     border-width: 2px;
 }
 
+body.high-contrast .status-unknown {
+    border-style: dashed;
+}
+
+body.high-contrast .status-partial {
+    border-style: dotted;
+}
+
+#route-warnings-container {
+    margin-top: 0.65rem;
+}
+
 /* Lists & Cards */
 .card-box {
     border: 1px solid var(--border-color);

@@ -18,11 +18,13 @@
         placesAbortController: null,
         placesDebounceTimer: null,
         facilityRequestId: 0,
+        facilitiesAbortController: null,
         barriers: [],
         preferences: Object.assign({}, cfg.DEFAULT_PREFERENCES),
         lastRoute: null,
         isSpeaking: false,
         activeTab: 'places',
+        lastPickTriggerBtn: null,
         mapInstance: null
     };
 
@@ -52,6 +54,7 @@
         }
         clearChildren(el);
         el.className = 'feedback-box ' + (type || 'info');
+        el.setAttribute('role', (type === 'error' || type === 'warning') ? 'alert' : 'status');
 
         const msgSpan = document.createElement('div');
         msgSpan.textContent = message;
@@ -105,6 +108,37 @@
             shortLabel: key,
             badgeClass: 'status-unknown'
         };
+    }
+
+    function setButtonBusy(btn, busy, busyLabel) {
+        if (!btn) {
+            return;
+        }
+        if (busy) {
+            if (!btn.dataset.originalLabel) {
+                btn.dataset.originalLabel = btn.textContent;
+            }
+            btn.disabled = true;
+            if (busyLabel) {
+                btn.textContent = busyLabel;
+            }
+        } else {
+            btn.disabled = false;
+            if (btn.dataset.originalLabel) {
+                btn.textContent = btn.dataset.originalLabel;
+            }
+        }
+    }
+
+    function formatCoords(lat, lng, decimals) {
+        const latNum = Number(lat);
+        const lngNum = Number(lng);
+        if (lat === null || lat === undefined || lng === null || lng === undefined ||
+            String(lat).trim() === '' || String(lng).trim() === '' ||
+            !Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+            return 'Invalid coordinates';
+        }
+        return latNum.toFixed(decimals) + ', ' + lngNum.toFixed(decimals);
     }
 
     function parseCoordinatePair(rawLat, rawLng, label) {
@@ -284,9 +318,15 @@
 
         if (!isVolunteerOrAdmin && state.activeTab === 'surveys') {
             switchTab('places');
+            if (byId('tab-btn-places')) {
+                byId('tab-btn-places').focus();
+            }
         }
         if (!isAdmin && state.activeTab === 'admin') {
             switchTab('places');
+            if (byId('tab-btn-places')) {
+                byId('tab-btn-places').focus();
+            }
         }
     }
 
@@ -357,14 +397,10 @@
         byId('selected-place-meta').textContent =
             'ID #' + place.id +
             ' · Category: ' + (place.category || 'Unspecified') +
-            ' · Coordinates: ' + Number(place.latitude).toFixed(6) + ', ' + Number(place.longitude).toFixed(6);
+            ' · Coordinates: ' + formatCoords(place.latitude, place.longitude, 6);
 
         const noticeEl = byId('selected-place-notice');
-        if (meta.code === 'UNKNOWN' || meta.code === 'UNAVAILABLE') {
-            noticeEl.textContent = 'Accessibility information is currently unavailable or unverified.';
-        } else {
-            noticeEl.textContent = meta.description;
-        }
+        noticeEl.textContent = meta.description;
 
         if (announcer) {
             announcer.textContent = 'Selected ' + placeTitle + '. Accessibility status: ' + meta.label + '.';
@@ -452,11 +488,19 @@
 
     async function loadSelectedPlaceFacilities(place) {
         const requestId = ++state.facilityRequestId;
+        if (state.facilitiesAbortController) {
+            state.facilitiesAbortController.abort();
+        }
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        state.facilitiesAbortController = controller;
 
         renderFacilitiesLoading();
 
         try {
-            const facilities = await api.getPlaceFacilities(place.id);
+            const facilities = await api.getPlaceFacilities(
+                place.id,
+                controller ? { signal: controller.signal } : undefined
+            );
 
             if (
                 requestId !== state.facilityRequestId ||
@@ -468,6 +512,9 @@
 
             renderFacilities(facilities);
         } catch (err) {
+            if (err && err.name === 'AbortError') {
+                return;
+            }
             if (requestId !== state.facilityRequestId) {
                 return;
             }
@@ -475,17 +522,22 @@
             const container = byId('selected-place-facilities');
             clearChildren(container);
 
-            const message = document.createElement('p');
-            message.className = 'helper-text';
-            message.textContent = 'Facility observations could not be loaded: ' +
+            const errorBox = document.createElement('div');
+            errorBox.className = 'feedback-box error';
+            errorBox.setAttribute('role', 'alert');
+            errorBox.textContent = 'Facility observations could not be loaded: ' +
                 (err.message || 'Please try again.');
-            container.appendChild(message);
+            container.appendChild(errorBox);
         }
     }
 
     function selectPlace(place, focusOnMap) {
         state.selectedPlace = place;
         state.facilityRequestId++;
+        if (!place && state.facilitiesAbortController) {
+            state.facilitiesAbortController.abort();
+            state.facilitiesAbortController = null;
+        }
 
         renderSelectedPlaceCard();
         renderPlacesList();
@@ -540,7 +592,7 @@
 
             const sub = document.createElement('p');
             sub.className = 'item-card-meta';
-            sub.textContent = (place.category || 'Unspecified') + ' · ' + Number(place.latitude).toFixed(5) + ', ' + Number(place.longitude).toFixed(5);
+            sub.textContent = (place.category || 'Unspecified') + ' · ' + formatCoords(place.latitude, place.longitude, 5);
 
             const actions = document.createElement('div');
             actions.className = 'btn-row';
@@ -698,6 +750,20 @@
 
         byId('route-result-summary').textContent = (result.message || vMeta.description);
 
+        const alertEl = byId('route-verification-alert');
+        if (alertEl) {
+            if (result.routeFound && vKey === 'UNVERIFIED') {
+                alertEl.textContent = 'UNVERIFIED ROUTE: Pedestrian segments along this path have not been verified by approved field surveys. Do not assume this route is accessible.';
+                setHidden(alertEl, false);
+            } else if (result.routeFound && vKey === 'PARTIALLY_VERIFIED') {
+                alertEl.textContent = 'PARTIALLY VERIFIED ROUTE: Only some segments have approved accessibility surveys. Review the unverified warnings carefully before travelling.';
+                setHidden(alertEl, false);
+            } else {
+                alertEl.textContent = '';
+                setHidden(alertEl, true);
+            }
+        }
+
         const warningsList = byId('route-warnings-list');
         clearChildren(warningsList);
         const warnings = Array.isArray(result.warnings) ? result.warnings : [];
@@ -772,7 +838,9 @@
             return;
         }
 
+        const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
         showFeedback(feedback, 'info', 'Calculating accessible route...');
+        setButtonBusy(submitBtn, true, 'Calculating...');
         try {
             const result = await api.calculateRoute(payload);
             state.lastRoute = result;
@@ -787,8 +855,15 @@
                 speakDirections();
             }
         } catch (err) {
+            state.lastRoute = null;
+            renderRouteResult(null);
+            if (state.mapInstance) {
+                state.mapInstance.clearRoute();
+            }
             const info = formatError(err, 'Route calculation failed.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(submitBtn, false);
         }
     }
 
@@ -863,7 +938,7 @@
                 : (barrier.edgeId != null ? 'Edge #' + barrier.edgeId : 'Node #' + barrier.nodeId);
             const coords = document.createElement('p');
             coords.className = 'item-card-meta';
-            coords.textContent = target + ' · ' + Number(barrier.latitude).toFixed(5) + ', ' + Number(barrier.longitude).toFixed(5);
+            coords.textContent = target + ' · ' + formatCoords(barrier.latitude, barrier.longitude, 5);
 
             li.appendChild(header);
             li.appendChild(desc);
@@ -933,6 +1008,9 @@
             nodeId: targetType === 'nodeId' ? targetId : null
         };
 
+        const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
+        showFeedback(feedback, 'info', 'Submitting barrier report...');
+        setButtonBusy(submitBtn, true, 'Submitting...');
         try {
             const created = await api.submitBarrier(payload);
             showFeedback(
@@ -944,6 +1022,8 @@
         } catch (err) {
             const info = formatError(err, 'Could not submit barrier report.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(submitBtn, false);
         }
     }
 
@@ -991,6 +1071,15 @@
         hideFeedback(feedback);
         const payload = readPreferencesForm();
 
+        if (payload.minWidthCm !== null && (!Number.isFinite(payload.minWidthCm) || payload.minWidthCm < 0 || payload.minWidthCm > 9999.99)) {
+            showFeedback(feedback, 'warning', 'Minimum width must be between 0 and 9999.99 cm.');
+            return;
+        }
+        if (payload.maxSlopePercent !== null && (!Number.isFinite(payload.maxSlopePercent) || payload.maxSlopePercent < 0 || payload.maxSlopePercent > 100)) {
+            showFeedback(feedback, 'warning', 'Maximum slope must be between 0 and 100%.');
+            return;
+        }
+
         if (!state.user) {
             state.preferences = Object.assign({}, state.preferences, payload);
             applyDisplayPreferences();
@@ -999,6 +1088,9 @@
             return;
         }
 
+        const saveBtn = byId('prefs-save-btn');
+        showFeedback(feedback, 'info', 'Saving preferences...');
+        setButtonBusy(saveBtn, true, 'Saving...');
         try {
             const updated = await api.updatePreferences(payload);
             state.preferences = Object.assign({}, cfg.DEFAULT_PREFERENCES, updated);
@@ -1009,6 +1101,8 @@
         } catch (err) {
             const info = formatError(err, 'Could not save preferences.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(saveBtn, false);
         }
     }
 
@@ -1040,7 +1134,10 @@
 
         const email = byId('login-email').value.trim();
         const password = byId('login-password').value;
+        const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
 
+        showFeedback(feedback, 'info', 'Signing in...');
+        setButtonBusy(submitBtn, true, 'Signing in...');
         try {
             const user = await api.login({ email: email, password: password });
             byId('login-password').value = '';
@@ -1058,6 +1155,8 @@
         } catch (err) {
             const info = formatError(err, 'Sign in failed.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(submitBtn, false);
         }
     }
 
@@ -1069,7 +1168,10 @@
         const name = byId('register-name').value.trim();
         const email = byId('register-email').value.trim();
         const password = byId('register-password').value;
+        const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
 
+        showFeedback(feedback, 'info', 'Creating account...');
+        setButtonBusy(submitBtn, true, 'Registering...');
         try {
             const user = await api.register({ name: name, email: email, password: password });
             byId('register-password').value = '';
@@ -1080,16 +1182,22 @@
         } catch (err) {
             const info = formatError(err, 'Registration failed.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(submitBtn, false);
         }
     }
 
     async function handleLogout() {
         const feedback = byId('account-feedback');
         hideFeedback(feedback);
+        const logoutBtn = byId('logout-btn');
+        setButtonBusy(logoutBtn, true, 'Signing out...');
         try {
             await api.logout();
         } catch (_ignored) {
             // Clear client auth state regardless
+        } finally {
+            setButtonBusy(logoutBtn, false);
         }
         state.user = null;
         state.preferences = Object.assign({}, cfg.DEFAULT_PREFERENCES);
@@ -1229,6 +1337,20 @@
             payload: buildSurveyPayload(surveyType)
         };
 
+        if (surveyType === 'EDGE') {
+            if (request.payload.widthCm !== undefined && (!Number.isFinite(request.payload.widthCm) || request.payload.widthCm < 0)) {
+                showFeedback(feedback, 'warning', 'Edge width must be a non-negative number.');
+                return;
+            }
+            if (request.payload.slopePercent !== undefined && (!Number.isFinite(request.payload.slopePercent) || request.payload.slopePercent < 0 || request.payload.slopePercent > 100)) {
+                showFeedback(feedback, 'warning', 'Edge slope must be between 0 and 100%.');
+                return;
+            }
+        }
+
+        const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
+        showFeedback(feedback, 'info', 'Submitting survey...');
+        setButtonBusy(submitBtn, true, 'Submitting...');
         try {
             const created = await api.submitSurvey(request);
             showFeedback(
@@ -1241,6 +1363,8 @@
         } catch (err) {
             const info = formatError(err, 'Could not submit survey.');
             showFeedback(feedback, 'error', info.message, info.fields);
+        } finally {
+            setButtonBusy(submitBtn, false);
         }
     }
 
@@ -1264,17 +1388,32 @@
         approveBtn.className = 'btn btn-sm btn-primary';
         approveBtn.textContent = 'Approve';
         approveBtn.setAttribute('aria-label', 'Approve ' + itemLabel);
-        approveBtn.addEventListener('click', function () {
-            onDecision('APPROVED', notesInput.value.trim());
-        });
 
         const rejectBtn = document.createElement('button');
         rejectBtn.type = 'button';
         rejectBtn.className = 'btn btn-sm btn-danger';
         rejectBtn.textContent = 'Reject';
         rejectBtn.setAttribute('aria-label', 'Reject ' + itemLabel);
+
+        async function submitDecision(decision, activeBtn) {
+            approveBtn.disabled = true;
+            rejectBtn.disabled = true;
+            setButtonBusy(activeBtn, true, decision === 'APPROVED' ? 'Approving...' : 'Rejecting...');
+            try {
+                await onDecision(decision, notesInput.value.trim());
+            } finally {
+                setButtonBusy(activeBtn, false);
+                approveBtn.disabled = false;
+                rejectBtn.disabled = false;
+            }
+        }
+
+        approveBtn.addEventListener('click', function () {
+            submitDecision('APPROVED', approveBtn);
+        });
+
         rejectBtn.addEventListener('click', function () {
-            onDecision('REJECTED', notesInput.value.trim());
+            submitDecision('REJECTED', rejectBtn);
         });
 
         btnRow.appendChild(approveBtn);
@@ -1319,6 +1458,7 @@
                     li.appendChild(title);
                     li.appendChild(meta);
                     li.appendChild(createAdminReviewControls('Survey #' + survey.surveyId, async function (decision, notes) {
+                        showFeedback(feedback, 'info', 'Submitting review decision...');
                         try {
                             await api.adminReviewSurvey(survey.surveyId, { decision: decision, notes: notes || null });
                             showFeedback(feedback, 'success', 'Survey #' + survey.surveyId + ' marked ' + decision + '.');
@@ -1346,11 +1486,12 @@
                     title.textContent = 'Barrier #' + barrier.barrierId + ' · ' + barrier.barrierType;
                     const meta = document.createElement('p');
                     meta.className = 'item-card-meta';
-                    meta.textContent = barrier.description + ' (' + Number(barrier.latitude).toFixed(5) + ', ' + Number(barrier.longitude).toFixed(5) + ')';
+                    meta.textContent = barrier.description + ' (' + formatCoords(barrier.latitude, barrier.longitude, 5) + ')';
 
                     li.appendChild(title);
                     li.appendChild(meta);
                     li.appendChild(createAdminReviewControls('Barrier #' + barrier.barrierId, async function (decision, notes) {
+                        showFeedback(feedback, 'info', 'Submitting review decision...');
                         try {
                             await api.adminReviewBarrier(barrier.barrierId, { decision: decision, notes: notes || null });
                             showFeedback(feedback, 'success', 'Barrier #' + barrier.barrierId + ' marked ' + decision + '.');
@@ -1370,17 +1511,33 @@
     }
 
     // --- Map Pick Helper ---
-    function startMapPick(label, onPicked) {
+    function startMapPick(label, triggerBtn, onPicked) {
         if (!state.mapInstance) {
             return;
         }
+        state.lastPickTriggerBtn = triggerBtn || null;
         byId('pick-mode-text').textContent = label + ' — click on the map.';
         setHidden(byId('pick-mode-bar'), false);
         state.mapInstance.setPickMode(label, function (coords) {
             setHidden(byId('pick-mode-bar'), true);
             state.mapInstance.showPickedPin(coords.latitude, coords.longitude, label);
             onPicked(coords);
+            if (state.lastPickTriggerBtn) {
+                state.lastPickTriggerBtn.focus();
+                state.lastPickTriggerBtn = null;
+            }
         });
+    }
+
+    function cancelMapPick() {
+        setHidden(byId('pick-mode-bar'), true);
+        if (state.mapInstance) {
+            state.mapInstance.clearPickMode();
+        }
+        if (state.lastPickTriggerBtn) {
+            state.lastPickTriggerBtn.focus();
+            state.lastPickTriggerBtn = null;
+        }
     }
 
     // --- Event Binding & Init ---
@@ -1481,6 +1638,7 @@
             syncRouteEndpointInputs('start');
             byId('route-start-place').value = String(state.selectedPlace.id);
             switchTab('route');
+            byId('route-start-place').focus();
         });
 
         byId('selected-as-end-btn').addEventListener('click', function () {
@@ -1491,6 +1649,7 @@
             syncRouteEndpointInputs('end');
             byId('route-end-place').value = String(state.selectedPlace.id);
             switchTab('route');
+            byId('route-end-place').focus();
         });
 
         byId('selected-report-barrier-btn').addEventListener('click', function () {
@@ -1499,9 +1658,16 @@
             }
             byId('barrier-target-type').value = 'placeId';
             byId('barrier-target-id').value = String(state.selectedPlace.id);
-            byId('barrier-lat-input').value = Number(state.selectedPlace.latitude).toFixed(7);
-            byId('barrier-lng-input').value = Number(state.selectedPlace.longitude).toFixed(7);
+            if (Number.isFinite(Number(state.selectedPlace.latitude)) && Number.isFinite(Number(state.selectedPlace.longitude))) {
+                byId('barrier-lat-input').value = Number(state.selectedPlace.latitude).toFixed(7);
+                byId('barrier-lng-input').value = Number(state.selectedPlace.longitude).toFixed(7);
+            }
             switchTab('barriers');
+            if (state.user && byId('barrier-type-input')) {
+                byId('barrier-type-input').focus();
+            } else if (byId('tab-btn-barriers')) {
+                byId('tab-btn-barriers').focus();
+            }
         });
 
         byId('selected-survey-btn').addEventListener('click', function () {
@@ -1512,6 +1678,7 @@
             syncSurveyTypeFields();
             byId('survey-target-id').value = String(state.selectedPlace.id);
             switchTab('surveys');
+            byId('survey-target-id').focus();
         });
 
         // Route
@@ -1522,13 +1689,13 @@
             syncRouteEndpointInputs('end');
         });
         byId('pick-start-map-btn').addEventListener('click', function () {
-            startMapPick('Pick Route Start', function (coords) {
+            startMapPick('Pick Route Start', byId('pick-start-map-btn'), function (coords) {
                 byId('route-start-lat').value = coords.latitude;
                 byId('route-start-lng').value = coords.longitude;
             });
         });
         byId('pick-end-map-btn').addEventListener('click', function () {
-            startMapPick('Pick Route Destination', function (coords) {
+            startMapPick('Pick Route Destination', byId('pick-end-map-btn'), function (coords) {
                 byId('route-end-lat').value = coords.latitude;
                 byId('route-end-lng').value = coords.longitude;
             });
@@ -1549,7 +1716,7 @@
 
         // Barriers
         byId('pick-barrier-map-btn').addEventListener('click', function () {
-            startMapPick('Pick Barrier Coordinates', function (coords) {
+            startMapPick('Pick Barrier Coordinates', byId('pick-barrier-map-btn'), function (coords) {
                 byId('barrier-lat-input').value = coords.latitude;
                 byId('barrier-lng-input').value = coords.longitude;
             });
@@ -1563,6 +1730,7 @@
             state.preferences = Object.assign({}, state.preferences, readPreferencesForm());
             applyPreferencesToRouteForm();
             switchTab('route');
+            byId('route-step-free').focus();
         });
 
         // Account
@@ -1589,17 +1757,11 @@
                 state.mapInstance.renderBarriers(state.barriers, event.target.checked);
             }
         });
-        byId('pick-mode-cancel-btn').addEventListener('click', function () {
-            setHidden(byId('pick-mode-bar'), true);
-            if (state.mapInstance) {
-                state.mapInstance.clearPickMode();
-            }
-        });
+        byId('pick-mode-cancel-btn').addEventListener('click', cancelMapPick);
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && state.mapInstance && state.mapInstance.pickCallback) {
-                setHidden(byId('pick-mode-bar'), true);
-                state.mapInstance.clearPickMode();
+                cancelMapPick();
             }
         });
     }
@@ -1609,6 +1771,14 @@
             const map = new global.AccessMap('map', {
                 onPlaceSelected: function (place) {
                     selectPlace(place, false);
+                },
+                onPlaceDetailsRequested: function (place) {
+                    selectPlace(place, false);
+                    switchTab('places');
+                    const card = byId('place-selected-card');
+                    if (card) {
+                        card.focus();
+                    }
                 },
                 onPickModeCleared: function () {
                     setHidden(byId('pick-mode-bar'), true);

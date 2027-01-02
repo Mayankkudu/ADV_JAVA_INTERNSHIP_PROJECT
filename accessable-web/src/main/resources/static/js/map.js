@@ -47,6 +47,7 @@
             btn.type = 'button';
             btn.className = 'btn btn-sm btn-primary map-popup-btn';
             btn.textContent = actionLabel;
+            btn.setAttribute('aria-label', actionLabel + ' for ' + titleText);
             btn.addEventListener('click', onAction);
             container.appendChild(btn);
         }
@@ -234,7 +235,9 @@
                 ],
                 'View Details',
                 function () {
-                    if (typeof self.handlers.onPlaceSelected === 'function') {
+                    if (typeof self.handlers.onPlaceDetailsRequested === 'function') {
+                        self.handlers.onPlaceDetailsRequested(place);
+                    } else if (typeof self.handlers.onPlaceSelected === 'function') {
                         self.handlers.onPlaceSelected(place);
                     }
                 }
